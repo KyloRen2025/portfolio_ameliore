@@ -56,8 +56,8 @@
     targets.forEach(el => el.classList.add('is-visible'));
   }
 
-  // --- 4. Lumière qui suit la souris sur les cartes ---
-  document.querySelectorAll('.spotlight').forEach(card => {
+  // --- 4. Lumière qui suit la souris sur les cartes (pas au doigt : la carte resterait penchée) ---
+  if (window.matchMedia('(hover: hover)').matches) document.querySelectorAll('.spotlight').forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -79,17 +79,20 @@
   // --- 5. Effet machine à écrire ---
   // data-typed="mot1|mot2|mot3" : fait défiler les mots en boucle
   // data-type-once : tape le texte une seule fois
+  // On modifie le texte sur place : remplacer le nœud relancerait Tailwind à chaque lettre
+  const textNode = (el) => { el.textContent = el.textContent.trim(); return el.firstChild || el.appendChild(document.createTextNode('')); };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   document.querySelectorAll('[data-typed]').forEach(async (el) => {
     const words = el.dataset.typed.split('|');
     if (reduceMotion) { el.textContent = words[0]; return; }
     el.classList.add('cursor');
+    const node = textNode(el);
     let i = 0;
     while (true) {
       const w = words[i % words.length];
-      for (let k = el.textContent.length; k <= w.length; k++) { el.textContent = w.slice(0, k); await sleep(90); }
+      for (let k = node.data.length; k <= w.length; k++) { node.data = w.slice(0, k); await sleep(90); }
       await sleep(1800);
-      for (let k = w.length; k >= 0; k--) { el.textContent = w.slice(0, k); await sleep(45); }
+      for (let k = w.length; k >= 0; k--) { node.data = w.slice(0, k); await sleep(45); }
       await sleep(300);
       i++;
     }
@@ -97,10 +100,10 @@
   document.querySelectorAll('[data-type-once]').forEach(async (el) => {
     const text = el.textContent.trim();
     if (reduceMotion) return;
-    el.textContent = '';
+    const node = textNode(el); node.data = '';
     el.classList.add('cursor');
     await sleep(parseInt(el.dataset.typeOnce || '0', 10));
-    for (let k = 1; k <= text.length; k++) { el.textContent = text.slice(0, k); await sleep(55); }
+    for (let k = 1; k <= text.length; k++) { node.data = text.slice(0, k); await sleep(55); }
   });
 
   // --- 5b. Déchiffrement : data-decrypt affiche des symboles puis révèle le texte ---
@@ -109,11 +112,12 @@
     const text = el.textContent; let start = null;
     const label = document.createElement('span'); label.className = 'sr-only'; label.textContent = text;
     const view = document.createElement('span'); view.setAttribute('aria-hidden', 'true');
+    view.textContent = text; const node = view.firstChild;
     el.replaceChildren(label, view);
     const tick = (now) => {
       if (start === null) start = now;
       const done = (now - start) / 1100 * text.length;
-      view.textContent = Array.from(text, (c, i) => i < done || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
+      node.data = Array.from(text, (c, i) => i < done || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
       if (done < text.length) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -137,7 +141,7 @@
     let w, h, points = [];
     const mouse = { x: -9999, y: -9999 };
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.offsetWidth; h = canvas.offsetHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -148,6 +152,8 @@
       }));
     };
     const draw = () => {
+      // Caché quand la 3D tourne : inutile de le dessiner
+      if (document.documentElement.classList.contains('fx3d')) { if (!reduceMotion) requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, w, h);
       for (const p of points) {
         if (!reduceMotion) {

@@ -113,10 +113,26 @@ html { background: #020617; }
 /* Intro : le bouclier occupe la scène, le texte se pose dessous */
 .fx3d .intro-card { border-color: transparent; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .fx3d .intro-card [data-scene] { width: 100%; height: min(46vh, 26rem); margin: 0 auto 1rem; }
+@media (max-width: 767px) { .fx3d .intro-card [data-scene] { height: clamp(9rem, 32vh, 16rem); margin-bottom: .5rem; } }
 
 /* Départ vers une autre page : le contenu s'efface dans l'hyperespace */
-.fx3d body > *:not(#fx3d-canvas):not(header) { transition: opacity .4s ease, filter .4s ease; }
-.fx3d-leave body > *:not(#fx3d-canvas):not(header) { opacity: 0; filter: blur(6px); }
+/* (jamais sur téléphone : flouter toute la page y consomme trop de mémoire) */
+@media (hover: hover) and (min-width: 768px) {
+  .fx3d body > *:not(#fx3d-canvas):not(header) { transition: opacity .4s ease, filter .4s ease; }
+  .fx3d-leave body > *:not(#fx3d-canvas):not(header) { opacity: 0; filter: blur(6px); }
+}
+
+/* ===== Téléphones et tablettes ===== */
+@media (max-width: 767px) {
+  /* Le mot qui change a sa propre ligne : la page ne saute plus à chaque lettre */
+  .typed-word { display: block; min-height: 1.08em; white-space: nowrap; }
+  h1 { text-wrap: wrap; }
+}
+@media (hover: none), (max-width: 767px) {
+  #site-header, .intro-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  #site-header { background-color: rgba(2,6,23,.94); }
+  .spotlight { transform-style: flat; will-change: auto; }
+}
 
 /* Respect des préférences d'accessibilité */
 @media (prefers-reduced-motion: reduce) {
