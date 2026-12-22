@@ -12,6 +12,18 @@ const placeholder = document.querySelector('[data-scene]');
 const forced = new URLSearchParams(location.search).get('fx');
 if (!placeholder || forced === 'off') return;
 
+// Sécurité téléphone : si la page s'est fermée brutalement pendant la 3D, on ne la relance plus sur cet appareil
+// (?fx=low la réactive). Le témoin est retiré dès que la page est quittée normalement.
+const RUN = 'fx3d-run', OFF = 'fx3d-off';
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k) => { try { localStorage.setItem(k, '1'); } catch (e) { /* stockage bloqué */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } } };
+const phone = forced === 'low' || (!forced && (matchMedia('(pointer: coarse)').matches || innerWidth < 768));
+if (phone) {
+  if (forced) store.del(OFF); else if (store.get(RUN)) store.set(OFF);
+  store.del(RUN);
+  if (store.get(OFF)) return;
+  if (document.readyState !== 'complete') await new Promise(r => { addEventListener('load', r, { once: true }); setTimeout(r, 2500); });   // le texte d'abord
+}
+
 let THREE;
 for (const url of ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js', 'https://unpkg.com/three@0.160.0/build/three.module.min.js']) {
   try { THREE = await import(url); break; } catch (e) { /* on essaie l'adresse suivante */ }
@@ -20,17 +32,16 @@ if (!THREE) { console.warn('Three.js non chargé (pas de connexion ?)'); return;
 
 // ===== 1. Niveau de qualité selon l'appareil =====
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch = matchMedia('(pointer: coarse)').matches;
 const TIERS = {
   high: { grid: 192, dpr: 1.75, bloom: 5, msaa: 4, size: 1.0 },
   mid:  { grid: 136, dpr: 1.5,  bloom: 4, msaa: 4, size: 1.2 },
-  low:  { grid: 84,  dpr: 1.5,  bloom: 3, msaa: 0, size: 1.6 }
+  low:  { grid: 64,  dpr: 1.25, bloom: 3, msaa: 0, size: 1.7 }
 };
 const saveData = navigator.connection && navigator.connection.saveData;
-const tier = TIERS[forced] || ((touch || innerWidth < 768 || saveData) ? TIERS.low : (navigator.hardwareConcurrency || 4) >= 8 ? TIERS.high : TIERS.mid);
+const tier = TIERS[forced] || ((phone || saveData) ? TIERS.low : (navigator.hardwareConcurrency || 4) >= 8 ? TIERS.high : TIERS.mid);
 
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { return; }
+try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: phone ? 'default' : 'high-performance' }); } catch (e) { return; }
 if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) { renderer.dispose(); return; }
 renderer.autoClear = false;
 let dpr = Math.min(devicePixelRatio || 1, tier.dpr);
@@ -112,8 +123,9 @@ function dissolvable(mat, rim = 0) {
   mat.customProgramCacheKey = () => 'dissolve' + rim;
   return mat;
 }
-const metal = (color = 0x16306e, rough = 0.28) => dissolvable(new THREE.MeshPhysicalMaterial({ color, metalness: 0.95, roughness: rough, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: rough > 0.35 ? 1 : 2.2 }), 1.1);
-const chrome = () => dissolvable(new THREE.MeshPhysicalMaterial({ color: 0xc7d6ee, metalness: 1, roughness: 0.12, envMapIntensity: 1.8 }), 0.5);
+// Sur téléphone, un métal plus simple : bien plus léger à calculer
+const metal = (color = 0x16306e, rough = 0.28) => dissolvable(phone ? new THREE.MeshStandardMaterial({ color, metalness: 0.95, roughness: rough, envMapIntensity: rough > 0.35 ? 1 : 2.2 }) : new THREE.MeshPhysicalMaterial({ color, metalness: 0.95, roughness: rough, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: rough > 0.35 ? 1 : 2.2 }), 1.1);
+const chrome = () => dissolvable(new THREE.MeshStandardMaterial({ color: 0xc7d6ee, metalness: 1, roughness: 0.12, envMapIntensity: 1.8 }), 0.5);
 const neon = (c, k = 3) => dissolvable(new THREE.MeshBasicMaterial({ color: hdr(c, k) }));
 
 // Matériau écrit à la main, additif, qui disparaît avec le modèle
@@ -167,7 +179,7 @@ const MODELS = {
   globe(g) {
     const R = 1.62, bits = Uint8Array.from(atob(LAND), c => c.charCodeAt(0));
     const isLand = (lat, lon) => { const i = Math.min(119, Math.floor((90 - lat) / 1.5)) * 240 + Math.floor((lon + 180) / 1.5) % 240; return bits[i >> 3] >> (i & 7) & 1; };
-    add(g, new THREE.SphereGeometry(R * 0.985, 64, 64), dissolvable(new THREE.MeshPhysicalMaterial({ color: 0x050d24, metalness: 0.6, roughness: 0.5, envMapIntensity: 0.9 }), 0.7));
+    add(g, new THREE.SphereGeometry(R * 0.985, 64, 64), dissolvable(new THREE.MeshStandardMaterial({ color: 0x050d24, metalness: 0.6, roughness: 0.5, envMapIntensity: 0.9 }), 0.7));
     add(g, new THREE.SphereGeometry(R * 1.16, 48, 48), fx(`void main(){ float f=pow(clamp(dot(vN,-vV),0.,1.),2.6); gl_FragColor=vec4(vec3(.06,.36,1.)*f*2.4*${FADE},1.); }`, {}, '', { side: THREE.BackSide }));
     const dakar = latLon(14.7, -17.4, R);
     const beacon = add(g, new THREE.PlaneGeometry(0.9, 0.9), fx(`void main(){ float r=length(vUv-.5)*2.; float w=0.;
@@ -339,7 +351,7 @@ function surfaceSampler(root) {
   const tris = [], cum = []; let sum = 0; const inv = new THREE.Matrix4(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Matrix4(), im = new THREE.Matrix4();
   root.updateWorldMatrix(true, true); inv.copy(root.matrixWorld).invert();
   root.traverse(o => {
-    const weight = o.isInstancedMesh && o.material.isMeshPhysicalMaterial ? 1 : o.userData.sample; if (!weight) return;
+    const weight = o.isInstancedMesh && o.material.isMeshStandardMaterial ? 1 : o.userData.sample; if (!weight) return;
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position;
     for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
       m.multiplyMatrices(inv, o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, im); m.multiply(im); }
@@ -527,10 +539,10 @@ if (!reduceMotion) {
 
   // Passage en hyperespace entre les pages du site
   const FLAG = 'fx3d-warp';
-  try { if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); U.uWarp.value = 1; } } catch (e) { /* stockage bloqué */ }
+  if (!phone) try { if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); U.uWarp.value = 1; } } catch (e) { /* stockage bloqué */ }
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || leaving || !running || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    if (phone || !a || leaving || !running || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
     if (u.protocol !== location.protocol || u.host !== location.host || !/\.html$/.test(u.pathname) || u.pathname === location.pathname) return;
     e.preventDefault(); leaving = true; warpGoal = 1; document.documentElement.classList.add('fx3d-leave');
@@ -610,7 +622,7 @@ function adapt(raw) {
   if (forced || age < 1.5) return;
   slow += Math.min(raw, 0.5); if (++frames < 50 && slow < 2.5) return;   // 50 images, ou 2,5 s si c'est très lent
   const avg = slow / frames; slow = frames = 0;
-  if (avg < 1 / 42) return;
+  if (avg < (phone ? 1 / 22 : 1 / 42)) return;
   level++;
   if (level === 1) { dpr = Math.min(dpr, 1); resize(); }
   else if (level === 2) { bloomOn = false; if (sceneRT.samples) { const { width, height } = sceneRT; sceneRT.dispose(); sceneRT = rt(width, height, { depthBuffer: true }); } }
@@ -619,16 +631,26 @@ function adapt(raw) {
   else if (avg > 1 / 20) stop();
 }
 function stop() {
-  running = false; document.documentElement.classList.remove('fx3d', 'fx3d-leave'); canvas.remove(); if (front) front.canvas.remove(); renderer.dispose();
+  running = false; store.del(RUN); document.documentElement.classList.remove('fx3d', 'fx3d-leave'); canvas.remove(); if (front) front.canvas.remove(); renderer.dispose(); if (phone) renderer.forceContextLoss();
   dispatchEvent(new Event('resize'));   // réveille le fond « réseau » de main.js
 }
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (running) stop(); });
 
 function loop(now) {
   if (!running) return;
+  requestAnimationFrame(loop);
+  // Téléphone : 30 images par seconde, et pause dès que le modèle est sorti de l'écran
+  if (phone && (now - last < 30 || (U.uDisp.value > 0.98 && rect.top + rect.height < 0 && (rect = placeholder.getBoundingClientRect()).bottom < 0))) { if (now - last > 30) last = now; return; }
   const raw = (now - last) / 1000; last = now;
   if (raw > 0) { adapt(raw); if (!running) return; step(Math.min(raw, 0.05)); render(); }
-  requestAnimationFrame(loop);
+}
+
+if (phone) {
+  // Une seule scène 3D en mémoire à la fois : on la libère en quittant la page, on la recrée au retour
+  store.set(RUN);
+  document.addEventListener('visibilitychange', () => { if (!running) return; if (document.hidden) store.del(RUN); else store.set(RUN); });
+  addEventListener('pagehide', () => { store.del(RUN); if (running) stop(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
 
 if (reduceMotion) {
