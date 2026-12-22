@@ -12,7 +12,7 @@
     <script>
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
@@ -80,8 +80,8 @@
         <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6 items-center">
             <div>
                 <p class="text-blue-500 text-sm font-['JetBrains_Mono'] mb-3"><span data-type-once="200">&gt; cat about.txt</span></p>
-                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Qui <span class="text-blue-500">suis-je ?</span></h1>
-                <p class="text-slate-400 text-lg leading-relaxed">Étudiant en cybersécurité à l'ISM de Dakar, je construis des systèmes et je les protège.</p>
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Qui <span class="text-blue-500" data-decrypt>suis-je ?</span></h1>
+                <p class="text-slate-400 text-lg leading-relaxed">Je viens de Conakry, j'étudie à Dakar, et je passe mes journées à me demander comment un système pourrait céder.</p>
             </div>
             <div data-scene="lock" data-distance="6.5" class="h-72 md:h-96" aria-hidden="true"></div>
         </div>
@@ -92,13 +92,15 @@
             <div class="grid md:grid-cols-2 gap-12 items-center">
                 
                 <div>
-                    <h2 class="text-3xl font-bold text-white mb-6">Parcours & Vision</h2>
+                    <h2 class="text-3xl font-bold text-white mb-6">Ma vision</h2>
+                    <p class="text-slate-300 text-lg mb-4 leading-relaxed">
+                        Les mathématiques m'ont appris à démontrer. La cybersécurité m'apprend à douter : une configuration n'est jamais sûre parce qu'elle fonctionne, elle l'est quand on a essayé de la contourner.
+                    </p>
                     <p class="text-slate-400 mb-4 leading-relaxed">
-                        Étudiant à l'ISM, mon parcours est guidé par une fascination pour la défense des systèmes. 
-                        Je ne me vois pas simplement comme un développeur ou un administrateur, mais comme un bâtisseur de solutions sécurisées.
+                        Je ne me vois pas seulement comme un développeur ou un administrateur, mais comme un bâtisseur de solutions sécurisées. Je veux comprendre toute la chaîne : le réseau, le système, l'application, et la personne qui s'en sert.
                     </p>
                     <p class="text-slate-400 mb-6 leading-relaxed">
-                        Au-delà du code et de la configuration Cisco, je m'intéresse de près à l'éthique numérique et au durcissement (hardening) des systèmes pour protéger les données face aux menaces croissantes.
+                        L'éthique compte autant que la technique. Savoir entrer dans un système donne une responsabilité : demander l'autorisation, protéger les données croisées en chemin et aider à réparer.
                     </p>
                     
                     <div class="flex flex-wrap gap-3">
@@ -118,6 +120,30 @@
         </div>
     </section>
 
+    <!-- PARCOURS -->
+    <section class="py-24 bg-slate-950">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="eyebrow">&gt; git log --parcours</p>
+            <h2 class="text-3xl md:text-5xl font-bold text-white mb-14">De Conakry à Dakar</h2>
+            <ol class="timeline">
+                <li><span>Aujourd'hui</span><div><h3>Licence 2 Cybersécurité</h3><p>ISM, Dakar. Cryptographie, ethical hacking et administration des systèmes.</p></div></li>
+                <li><span>2025 / 2026</span><div><h3>Licence 1 Cybersécurité</h3><p>ISM, Dakar. Premières configurations Cisco, premier site web, et trois certificats Cisco Networking Academy.</p></div></li>
+                <li><span>2024 / 2025</span><div><h3>Terminale Sciences mathématiques</h3><p>Institution Sainte Marie de Nongo, Conakry, Guinée.</p></div></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- AU QUOTIDIEN -->
+    <section class="py-24 bg-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="pillar"><h3>Ma façon de travailler</h3><p>Rigueur, autonomie et sens de l'initiative. J'aime le travail d'équipe, et je préfère poser une question de trop que laisser un doute en production.</p></div>
+                <div class="pillar"><h3>Hors de l'écran</h3><p>Le karaté et le football. L'un demande de la maîtrise, l'autre de jouer collectif : les deux me servent aussi derrière un clavier.</p></div>
+                <div class="pillar"><h3>Langues</h3><p>Français, très bon niveau. Anglais, débutant : je progresse avec la documentation technique.</p></div>
+            </div>
+        </div>
+    </section>
+
     <!-- FOOTER -->
     <footer class="mt-auto bg-slate-950 border-t border-slate-800 py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -129,7 +155,7 @@
                         Mamadou<span class="text-blue-500">.</span>Diallo
                     </a>
                     <p class="mt-4 text-sm text-slate-500">
-                        Étudiant en Cybersécurité à l'ISM. Passionné par la sécurisation des systèmes et le développement web moderne.
+                        Étudiant en cybersécurité à l'ISM de Dakar. Réseaux, sécurité des systèmes et développement web.
                     </p>
                 </div>
 

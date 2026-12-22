@@ -12,7 +12,7 @@
     <script>
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
@@ -80,8 +80,8 @@
         <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6 items-center">
             <div>
                 <p class="text-blue-500 text-sm font-['JetBrains_Mono'] mb-3"><span data-type-once="200">&gt; ls ./competences</span></p>
-                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Ce que je <span class="text-blue-500">maîtrise</span></h1>
-                <p class="text-slate-400 text-lg leading-relaxed">Réseaux, systèmes, code et données : les briques que j'assemble pour bâtir des environnements fiables et sécurisés.</p>
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Ce que je <span class="text-blue-500" data-decrypt>pratique</span></h1>
+                <p class="text-slate-400 text-lg leading-relaxed">Neuf domaines, un même but : comprendre un système en entier, du câble réseau jusqu'à l'application, pour savoir où il peut céder.</p>
             </div>
             <div data-scene="server" data-distance="6" class="h-72 md:h-96" aria-hidden="true"></div>
         </div>
@@ -95,6 +95,7 @@
             <div class="text-center mb-16">
                 <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Mes Compétences</h2>
                 <div class="w-20 h-1 bg-blue-500 mx-auto"></div>
+                <p class="text-slate-400 text-lg leading-relaxed max-w-2xl mx-auto mt-6">Ce que j'ai appris en cours, en travaux pratiques et dans mes propres laboratoires.</p>
             </div>
 
             <!-- Grille des compétences -->
@@ -112,6 +113,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Scripts d'automatisation, outils de sécurité personnalisés et manipulation de données en Python. Programmation orientée objet et applications en Java.
                     </p>
+                    <p class="tags"><span>Python</span><span>Java</span><span>POO</span></p>
                 </div>
 
                 <!-- Carte 2 : Réseaux -->
@@ -123,6 +125,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Architecture réseau, configuration Cisco (VLAN, NAT, ACL, OSPF/RIP), simulation sous Packet Tracer et sécurisation des réseaux Wi-Fi (chiffrement, WPS, contrôle d'accès). Formation CCNA.
                     </p>
+                    <p class="tags"><span>Cisco</span><span>VLAN</span><span>OSPF</span><span>ACL</span></p>
                 </div>
 
                 <!-- Carte 3 : Développement Web -->
@@ -134,6 +137,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Intégration HTML5/CSS3 responsive, création de sites complets avec WordPress/Elementor, frameworks CSS (Tailwind/Bootstrap) et intégration PHP.
                     </p>
+                    <p class="tags"><span>HTML/CSS</span><span>WordPress</span><span>Tailwind</span><span>PHP</span></p>
                 </div>
 
                 <!-- Carte : Bases de Données (SQL) -->
@@ -147,6 +151,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Maîtrise de MySQL et MariaDB : modélisation, requêtes complexes, et sécurisation des accès pour protéger les données applicatives.
                     </p>
+                    <p class="tags"><span>MySQL</span><span>MariaDB</span><span>SQL</span></p>
                 </div>
 
                 <!-- Carte : Administration Systèmes -->
@@ -161,6 +166,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Installation et durcissement (Hardening) des environnements Windows et Linux, administration en ligne de commande avec PowerShell. Gestion de la confidentialité et sécurisation des points de terminaison.
                     </p>
+                    <p class="tags"><span>Windows</span><span>Linux</span><span>PowerShell</span></p>
                 </div>
 
                 <!-- Carte : Cryptographie -->
@@ -172,6 +178,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Chiffrement symétrique et asymétrique, fonctions de hachage et signatures numériques, mis en pratique lors de travaux pratiques en Licence 2.
                     </p>
+                    <p class="tags"><span>Chiffrement</span><span>Hachage</span><span>Signatures</span></p>
                 </div>
 
                 <!-- Carte : Ethical Hacking -->
@@ -183,6 +190,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Tests d'intrusion dans un cadre légal et en environnement contrôlé : reconnaissance, scan et analyse de vulnérabilités, exploitation puis recommandations de correction (Kali Linux, Nmap, Wireshark).
                     </p>
+                    <p class="tags"><span>Kali Linux</span><span>Nmap</span><span>Wireshark</span></p>
                 </div>
 
                 <!-- Carte : Virtualisation & Labs -->
@@ -194,6 +202,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Création de laboratoires virtuels (machines virtuelles Linux et Windows) pour tester des configurations et des attaques en environnement isolé.
                     </p>
+                    <p class="tags"><span>Machines virtuelles</span><span>Linux</span><span>Windows</span></p>
                 </div>
 
                 <!-- Carte : Développement Mobile -->
@@ -205,6 +214,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed">
                         Premiers projets d'applications mobiles avec React Native et Expo, pour Android et iOS.
                     </p>
+                    <p class="tags"><span>React Native</span><span>Expo</span></p>
                 </div>
 
 
@@ -225,12 +235,26 @@
             </div>
         </div>
     </section>
+    <!-- MÉTHODE -->
+    <section class="py-24 bg-slate-950">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="eyebrow">&gt; ./pentest --cadre-legal</p>
+            <h2 class="text-3xl md:text-5xl font-bold text-white mb-14 max-w-3xl">Comment j'aborde un test d'intrusion</h2>
+            <ol class="steps">
+                <li><h3>Reconnaître</h3><p>Cartographier la cible : machines, services, versions. Plus la carte est précise, moins on avance au hasard.</p></li>
+                <li><h3>Analyser</h3><p>Chercher les faiblesses : un service oublié, une version ancienne, un droit trop large, un mot de passe par défaut.</p></li>
+                <li><h3>Tester</h3><p>Vérifier que la faille est réelle, en environnement contrôlé et avec autorisation, sans rien abîmer.</p></li>
+                <li><h3>Corriger</h3><p>Expliquer le risque en mots simples, proposer une correction, puis tester de nouveau pour confirmer qu'elle tient.</p></li>
+            </ol>
+        </div>
+    </section>
+
     <!-- SECTION CERTIFICATIONS -->
 <section id="certifications" class="py-20 bg-slate-950">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center mb-12">
-            <h2 class="text-3xl font-bold text-white mb-4">Certifications & Diplômes</h2>
+            <h2 class="text-3xl font-bold text-white mb-4">Certifications</h2>
             <div class="w-20 h-1 bg-blue-500 mx-auto"></div>
         </div>
 
@@ -244,6 +268,7 @@
                 <div class="flex-grow">
                     <h3 class="text-lg font-bold text-white">CCNA : Présentation des réseaux</h3>
                     <p class="text-slate-400 text-sm">Cisco Networking Academy | <span class="text-blue-400">Juillet 2026</span></p>
+                    <p class="text-slate-400 text-sm leading-relaxed mt-2">Modèles OSI et TCP/IP, adressage IPv4 et IPv6, Ethernet, configuration de base des routeurs et des commutateurs.</p>
                 </div>
                 <a href="image/CCNA_Introduction_to_Networks_certificate_mamadou-mouctar-diallo-ism-edu-sn_d9c077e4-0c93-4616-a758-0ca775d97343.pdf" target="_blank" rel="noopener noreferrer" class="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all">
                     Voir
@@ -256,8 +281,9 @@
                     <span class="text-blue-500 font-bold font-['JetBrains_Mono']">IT</span>
                 </div>
                 <div class="flex-grow">
-                    <h3 class="text-lg font-bold text-white">IT Essential</h3>
-                    <p class="text-slate-400 text-sm">Cisco Networking | <span class="text-blue-400">2026</span></p>
+                    <h3 class="text-lg font-bold text-white">IT Essentials</h3>
+                    <p class="text-slate-400 text-sm">Cisco Networking Academy | <span class="text-blue-400">Mai 2026</span></p>
+                    <p class="text-slate-400 text-sm leading-relaxed mt-2">Matériel, systèmes d'exploitation, dépannage et bases de la sécurité d'un poste de travail.</p>
                 </div>
                 <a href="image/IT_Essentials_certificate_mamadou-mouctar-diallo-ism-edu-sn_edf3cb90-31bb-46df-95a9-306f3edc87a1.pdf" target="_blank" rel="noopener noreferrer" class="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all">
                     Voir
@@ -271,7 +297,8 @@
                 </div>
                 <div class="flex-grow">
                     <h3 class="text-lg font-bold text-white">Introduction à la cybersécurité</h3>
-                    <p class="text-slate-400 text-sm">Cisco Networking | <span class="text-blue-400">2026</span></p>
+                    <p class="text-slate-400 text-sm">Cisco Networking Academy | <span class="text-blue-400">Mars 2026</span></p>
+                    <p class="text-slate-400 text-sm leading-relaxed mt-2">Menaces et attaques courantes, protection des données personnelles et des organisations.</p>
                 </div>
                 <a href="image/Introduction_to_Cybersecurity_certificate_mamadou-mouctar-diallo-ism-edu-sn_f72d92e2-55f7-4f81-a7ad-de54b4605ffa.pdf" target="_blank" rel="noopener noreferrer" class="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all">
                     Voir
@@ -293,7 +320,7 @@
                         Mamadou<span class="text-blue-500">.</span>Diallo
                     </a>
                     <p class="mt-4 text-sm text-slate-500">
-                        Étudiant en Cybersécurité à l'ISM. Passionné par la sécurisation des systèmes et le développement web moderne.
+                        Étudiant en cybersécurité à l'ISM de Dakar. Réseaux, sécurité des systèmes et développement web.
                     </p>
                 </div>
 

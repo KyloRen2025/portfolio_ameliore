@@ -12,7 +12,7 @@
     <script>
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
@@ -80,8 +80,8 @@
         <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6 items-center">
             <div>
                 <p class="text-blue-500 text-sm font-['JetBrains_Mono'] mb-3"><span data-type-once="200">&gt; ping mouctar</span></p>
-                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Restons <span class="text-blue-500">connectés</span></h1>
-                <p class="text-slate-400 text-lg leading-relaxed">Depuis Dakar, ouvert aux stages, projets et collaborations partout dans le monde.</p>
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Restons <span class="text-blue-500" data-decrypt>connectés</span></h1>
+                <p class="text-slate-400 text-lg leading-relaxed">Un stage, un site à créer, un réseau à remettre en ordre ou juste une question : écris-moi, depuis Dakar ou d'ailleurs.</p>
             </div>
             <div data-scene="globe" data-distance="5.2" class="h-72 md:h-96" aria-hidden="true"></div>
         </div>
@@ -91,18 +91,22 @@
     <section id="contact" class="py-20 bg-slate-950">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold text-white mb-4">Contact</h2>
-                <p class="text-slate-400">Prêt à discuter d'une opportunité ou d'un projet ?</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Parlons de ton projet</h2>
+                <p class="text-slate-400">Quelques lignes suffisent : ce que tu veux faire, où tu en es, et pour quand.</p>
             </div>
 
             <div class="grid md:grid-cols-2 gap-12">
                 <!-- Informations de contact -->
                 <div>
-                    <h3 class="text-xl font-bold text-white mb-6">Discutons technique</h3>
-                    <p class="text-slate-400 mb-8">Je suis disponible pour des projets en cybersécurité, développement web ou administration système.</p>
+                    <h3 class="text-xl font-bold text-white mb-6">Pourquoi m'écrire</h3>
+                    <dl class="reasons">
+                        <dt>Un stage</dt><dd>En cybersécurité, réseaux ou administration système.</dd>
+                        <dt>Un site web</dt><dd>Vitrine ou WordPress, clair, rapide et pensé pour être sécurisé.</dd>
+                        <dt>Une collaboration</dt><dd>Un projet étudiant, un laboratoire ou un challenge de sécurité.</dd>
+                    </dl>
                     
-                    <div class="space-y-4">
-                        <p class="text-slate-300"><span class="text-blue-500 mr-2">Email:</span> diallomamadoumouctar2018@gmail.com</p>
+                    <div class="space-y-4 mt-8">
+                        <p class="text-slate-300"><span class="text-blue-500 mr-2">Email:</span> <a href="mailto:diallomamadoumouctar2018@gmail.com" class="hover:text-blue-400 underline underline-offset-4 decoration-slate-600 text-sm sm:text-base whitespace-nowrap transition-colors">diallomamadoumouctar2018@gmail.com</a></p>
                         <p class="text-slate-300"><span class="text-blue-500 mr-2">Localisation:</span> Dakar, Sénégal</p>
                     </div>
                 </div>
@@ -131,7 +135,7 @@
                         Mamadou<span class="text-blue-500">.</span>Diallo
                     </a>
                     <p class="mt-4 text-sm text-slate-500">
-                        Étudiant en Cybersécurité à l'ISM. Passionné par la sécurisation des systèmes et le développement web moderne.
+                        Étudiant en cybersécurité à l'ISM de Dakar. Réseaux, sécurité des systèmes et développement web.
                     </p>
                 </div>
 
