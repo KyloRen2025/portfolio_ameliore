@@ -627,7 +627,7 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (run
 function loop(now) {
   if (!running) return;
   const raw = (now - last) / 1000; last = now;
-  if (raw > 0) { adapt(raw); step(Math.min(raw, 0.05)); if (running) render(); }
+  if (raw > 0) { adapt(raw); if (!running) return; step(Math.min(raw, 0.05)); render(); }
   requestAnimationFrame(loop);
 }
 
