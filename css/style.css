@@ -94,7 +94,7 @@ section p { text-wrap: pretty; }
 /* ===== Moteur 3D (js/scene3d.js) =====
    La classe .fx3d n'est posée que si la 3D a démarré : sinon le site garde son fond d'origine. */
 #fx3d-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; animation: page-in 1s ease-out both; }
-html { background: #020617; }
+html { background: #020617; color-scheme: dark; }
 .fx3d body { background-color: transparent; }
 .fx3d .bg-network, .fx3d .pulse-ring { display: none; }
 .fx3d section.bg-slate-950 { background-color: transparent; }
@@ -103,6 +103,10 @@ html { background: #020617; }
 .fx3d section .bg-slate-950 { background-color: rgba(2,6,23,.86); }
 .fx3d [data-scene] { cursor: grab; touch-action: pan-y; }
 .fx3d [data-scene]:active { cursor: grabbing; }
+
+/* Téléphone : la 3D fait partie du haut de la page et défile avec elle */
+.fx3d-phone #fx3d-canvas { position: absolute; animation: none; }
+.fx3d-phone [data-scene] { cursor: auto; touch-action: auto; }
 
 /* Le disque du trou noir passe devant le bas de la photo */
 .fx3d-front {
