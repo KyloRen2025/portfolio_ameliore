@@ -146,3 +146,6 @@ html { background: #020617; color-scheme: dark; }
   html:not(.motion-ok) *, html:not(.motion-ok) *::before, html:not(.motion-ok) *::after { animation: none !important; transition: none !important; }
   html:not(.motion-ok) .reveal { opacity: 1; transform: none; }
 }
+
+/* Bouton d'envoi pendant l'attente */
+.is-busy { opacity: .75; cursor: progress; }

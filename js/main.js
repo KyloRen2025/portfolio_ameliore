@@ -217,6 +217,15 @@
     history.replaceState(null, '', location.pathname + '#contact-form');   // recharger la page n'affiche plus le merci
   }
 
+  // --- 6c. « Envoi en cours… » : le service d'envoi peut mettre quelques secondes à répondre ---
+  const contactForm = document.getElementById('contact-form');
+  if (contactForm) {
+    const send = contactForm.querySelector('button[type="submit"]'), label = send.textContent;
+    const busy = (on) => { send.disabled = on; send.textContent = on ? 'Envoi en cours…' : label; send.classList.toggle('is-busy', on); };
+    contactForm.addEventListener('submit', () => busy(true));
+    addEventListener('pageshow', (e) => { if (e.persisted) busy(false); });   // retour arrière du navigateur
+  }
+
   // --- 7. Année automatique dans le footer ---
   document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 })();
