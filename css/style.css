@@ -31,7 +31,7 @@ body { animation: page-in .6s ease-out both; }
 #mobile-menu.menu-closed { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 
 /* Bouton retour en haut */
-#back-to-top { opacity: 0; transform: translateY(16px); pointer-events: none; transition: all .3s ease; }
+#back-to-top { position: fixed; opacity: 0; transform: translateY(16px); pointer-events: none; transition: all .3s ease; }
 #back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
 
 /* Halo pulsant derrière la photo */
@@ -138,9 +138,8 @@ html { background: #020617; color-scheme: dark; }
   .spotlight { transform-style: flat; will-change: auto; }
 }
 
-/* Bouton affiché quand l'appareil demande moins d'animations */
-.motion-toggle { position: fixed; left: 1rem; bottom: 1.5rem; z-index: 50; min-height: 2.75rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid rgba(96,165,250,.6); background: rgba(2,6,23,.92); color: #bfdbfe; font-size: .875rem; }
-.motion-toggle.in-card { position: static; display: block; margin: 1rem auto 0; }
+/* Lien discret pour couper les animations (visible si l'appareil en demande moins) */
+.motion-toggle { display: block; margin: 1rem auto 0; min-height: 2.75rem; padding: .5rem 1rem; color: #94a3b8; font-size: .8125rem; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Respect des préférences d'accessibilité */
 @media (prefers-reduced-motion: reduce) {
