@@ -13,15 +13,15 @@ const placeholder = document.querySelector('[data-scene]');
 const forced = new URLSearchParams(location.search).get('fx');
 if (!placeholder || forced === 'off') return;
 
-// Sécurité téléphone : si la page s'est fermée brutalement pendant la 3D, on ne la relance plus sur cet appareil
-// (?fx=low la réactive). Le témoin est retiré dès que la page est quittée normalement.
-const RUN = 'fx3d-run', OFF = 'fx3d-off';
-const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k) => { try { localStorage.setItem(k, '1'); } catch (e) { /* stockage bloqué */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } } };
+// Sécurité téléphone : si la page s'est fermée brutalement pendant la 3D, on repart en qualité réduite,
+// et au bout de trois fois on ne la relance plus sur cet appareil (?fx=low la réactive). Le témoin est retiré dès que la page est quittée normalement.
+const RUN = 'fx3d-run', CRASH = 'fx3d-crash';
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v = '1') => { try { localStorage.setItem(k, v); } catch (e) { /* stockage bloqué */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } } };
 const phone = forced === 'low' || (!forced && (matchMedia('(pointer: coarse)').matches || innerWidth < 768));
 if (phone) {
-  if (forced) store.del(OFF); else if (store.get(RUN)) store.set(OFF);
+  if (forced) store.del(CRASH); else if (store.get(RUN)) store.set(CRASH, String((+store.get(CRASH) || 0) + 1));
   store.del(RUN);
-  if (store.get(OFF)) return;
+  if (+store.get(CRASH) >= 3) return;
   if (document.readyState !== 'complete') await new Promise(r => { addEventListener('load', r, { once: true }); setTimeout(r, 2500); });   // le texte d'abord
 }
 
@@ -32,7 +32,7 @@ for (const url of ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 if (!THREE) { console.warn('Three.js non chargé (pas de connexion ?)'); return; }
 
 // ===== 1. Niveau de qualité selon l'appareil =====
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-ok');   // motion-ok : voir main.js
 const TIERS = {
   high: { grid: 192, dpr: 1.75, bloom: 5, msaa: 4, size: 1.0 },
   mid:  { grid: 136, dpr: 1.5,  bloom: 4, msaa: 4, size: 1.2 },
@@ -632,8 +632,7 @@ function adapt(raw) {
   if (forced || age < 1.5) return;
   slow += Math.min(raw, 0.5); if (++frames < 50 && slow < 2.5) return;   // 50 images, ou 2,5 s si c'est très lent
   const avg = slow / frames; slow = frames = 0;
-  if (avg < (phone ? 1 / 22 : 1 / 42)) return;
-  if (phone) return freeze();
+  if (avg < 1 / 42) return;
   level++;
   if (level === 1) { dpr = Math.min(dpr, 1); resize(); }
   else if (level === 2) { bloomOn = false; if (sceneRT.samples) { const { width, height } = sceneRT; sceneRT.dispose(); sceneRT = rt(width, height, { depthBuffer: true }); } }
@@ -647,12 +646,20 @@ function freeze() {
   [offA, offB, velA, velB].forEach((t) => { renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 0); renderer.clear(); });
   U.uShockT.value = 9; step(0.0001); render();
 }
-// Temps réel d'une image sur la carte graphique (relire un pixel oblige à attendre la fin du dessin)
-const pixel = new Uint8Array(4), costs = [];
-function measure() {
-  const gl = renderer.getContext(), t = performance.now(); step(0.033); render();
-  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); costs.push(performance.now() - t);
-  if (costs.length === 8 && costs.slice(2).sort((a, b) => a - b)[3] > 20) freeze();   // les 2 premières comptent la préparation
+// Téléphone : on baisse la qualité par étapes, et on ne fige qu'en tout dernier recours
+let gap = 30; const times = [];
+function lighten() {
+  level++;
+  if (level === 1) { dpr = Math.min(dpr, 0.9); resize(); }
+  else if (level === 2) { bloomOn = false; pointGeo.setDrawRange(0, COUNT >> 1); }
+  else if (level === 3) { dpr = 0.65; gap = 60; resize(); }
+  else freeze();
+}
+function adaptPhone(raw) {
+  if (forced || age < 2.6) return;
+  times.push(raw); if (times.length < 30) return;
+  const median = times.sort((a, b) => a - b)[15]; times.length = 0;   // la médiane ignore les à-coups isolés
+  if (median > (level < 3 ? 0.05 : 0.14)) lighten();
 }
 function stop() {
   running = false; store.del(RUN); document.documentElement.classList.remove('fx3d', 'fx3d-leave', 'fx3d-phone'); canvas.remove(); if (front) front.canvas.remove(); renderer.dispose(); if (phone) renderer.forceContextLoss();
@@ -664,18 +671,17 @@ function loop(now) {
   if (!running || frozen) return;
   requestAnimationFrame(loop);
   if (phone) {
-    // 30 images par seconde, et pause pendant le défilement ou quand la 3D est hors de l'écran
-    if (now - last < 30) return;
+    // 30 images par seconde au plus, et pause pendant le défilement ou quand la 3D est hors de l'écran
+    if (now - last < gap) return;
     if (scrollY > H || performance.now() - scrolled < 160) { last = now; return; }
-    if (costs.length < 8 && !forced) { last = now; measure(); return; }
   }
   const raw = (now - last) / 1000; last = now;
-  if (raw > 0) { adapt(raw); if (!running || frozen) return; step(Math.min(raw, 0.05)); render(); }
+  if (raw > 0) { if (phone) adaptPhone(raw); else adapt(raw); if (!running || frozen) return; step(Math.min(raw, 0.05)); render(); }
 }
 
 if (phone) {
   // Une seule scène 3D en mémoire à la fois : on la libère en quittant la page, on la recrée au retour
-  store.set(RUN);
+  store.set(RUN); if (store.get(CRASH)) { lighten(); lighten(); }
   addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
   let shape = innerWidth; addEventListener('resize', () => { if (frozen && running && innerWidth !== shape) { shape = innerWidth; step(0.0001); render(); } });
   document.addEventListener('visibilitychange', () => { if (!running) return; if (document.hidden) store.del(RUN); else { store.set(RUN); if (frozen) { step(0.0001); render(); } } });
@@ -690,6 +696,8 @@ if (reduceMotion) {
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(still); } };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('load', ask); ask();
 } else {
+  // Préparer les matériaux avant la première image évite un gel de la page
+  if (phone) { renderer.setRenderTarget(sceneRT); try { await renderer.compileAsync(scene, camera); } catch (e) { /* ils seront préparés au premier dessin */ } if (!running) return; }
   document.addEventListener('visibilitychange', () => { last = performance.now(); slow = frames = 0; });
   requestAnimationFrame((n) => { last = n; requestAnimationFrame(loop); });
 }

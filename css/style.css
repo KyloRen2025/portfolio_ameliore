@@ -138,8 +138,12 @@ html { background: #020617; color-scheme: dark; }
   .spotlight { transform-style: flat; will-change: auto; }
 }
 
+/* Bouton affiché quand l'appareil demande moins d'animations */
+.motion-toggle { position: fixed; left: 1rem; bottom: 1.5rem; z-index: 50; min-height: 2.75rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid rgba(96,165,250,.6); background: rgba(2,6,23,.92); color: #bfdbfe; font-size: .875rem; }
+.motion-toggle.in-card { position: static; display: block; margin: 1rem auto 0; }
+
 /* Respect des préférences d'accessibilité */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  html:not(.motion-ok) *, html:not(.motion-ok) *::before, html:not(.motion-ok) *::after { animation: none !important; transition: none !important; }
+  html:not(.motion-ok) .reveal { opacity: 1; transform: none; }
 }
