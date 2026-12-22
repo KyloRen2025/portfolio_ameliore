@@ -3,6 +3,7 @@
 // Chaque page place son modèle avec <div data-scene="globe|shield|lock|orbit|server">.
 //   - le modèle est entouré de milliers de particules simulées sur la carte graphique ;
 //   - au défilement il se désintègre et ses particules deviennent un océan de données ;
+//   - sur téléphone : version légère qui défile avec la page, figée en image si l'appareil est trop lent ;
 //   - la souris repousse les particules, un clic déclenche une onde de choc ;
 //   - un lien vers une autre page lance un passage en « hyperespace ».
 // Réglage manuel pour tester : ajouter ?fx=high, ?fx=mid, ?fx=low ou ?fx=off à l'adresse.
@@ -51,6 +52,8 @@ canvas.id = 'fx3d-canvas';
 canvas.setAttribute('aria-hidden', 'true');
 document.body.prepend(canvas);
 document.documentElement.classList.add('fx3d');
+// Téléphone : le canvas défile avec la page au lieu de rester fixe, donc le défilement ne coûte rien
+if (phone) document.documentElement.classList.add('fx3d-phone');
 
 // ===== 2. Caméra, lumières, reflets =====
 const CAM_Z = 12, FOV = 35;
@@ -475,7 +478,7 @@ const upMat = pass(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=ve
     c+=(texture2D(t,vUv+px*vec2(-1,0)).rgb+texture2D(t,vUv+px*vec2(1,0)).rgb+texture2D(t,vUv+px*vec2(0,-1)).rgb+texture2D(t,vUv+px*vec2(0,1)).rgb)*2.;
     c+=texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+px*vec2(1,-1)).rgb+texture2D(t,vUv+px*vec2(-1,1)).rgb; gl_FragColor=vec4(c/12.*.85,1.); }`,
   { t: { value: null }, px: { value: new THREE.Vector2() } }, { transparent: true, blending: THREE.AdditiveBlending });
-const finalMat = pass(`uniform sampler2D t,b; uniform float uBloom,uWarp,uAspect,uTime,uShockT; uniform vec2 uShockUV;
+const finalMat = pass(`uniform sampler2D t,b; uniform float uFade,uBloom,uWarp,uAspect,uTime,uShockT; uniform vec2 uShockUV;
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
   void main(){ vec2 uv=vUv; float w=0.;
     if(uShockT<1.){ vec2 d=(uv-uShockUV)*vec2(uAspect,1.); float r=length(d); w=exp(-pow((r-uShockT*1.25)/.06,2.))*(1.-uShockT); uv-=d/(r+.001)/vec2(uAspect,1.)*w*.035; }
@@ -484,8 +487,8 @@ const finalMat = pass(`uniform sampler2D t,b; uniform float uBloom,uWarp,uAspect
         col+=vec3(texture2D(t,q+c*a).r,texture2D(t,q).g,texture2D(t,q-c*a).b)+texture2D(b,q).rgb*uBloom; } col/=14.; col*=1.+uWarp*2.4; col+=vec3(.02,.1,.3)*uWarp*uWarp*exp(-dot(c,c)*9.);
     } else { float a=.0035*dot(c,c)+w*.012; col=vec3(texture2D(t,uv+c*a*2.).r,texture2D(t,uv).g,texture2D(t,uv-c*a*2.).b)+texture2D(b,uv).rgb*uBloom; }
     col=1.-exp(-col*1.08); col=mix(col*12.92,1.055*pow(max(col,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,col));
-    col*=1.-.35*smoothstep(.25,1.1,dot(c,c)*2.2); col+=(h(vUv*1.7+fract(uTime))-.5)*.012; gl_FragColor=vec4(col,1.); }`,
-  { t: { value: null }, b: { value: null }, uBloom: { value: 1.0 }, uWarp: U.uWarp, uAspect: sky.material.uniforms.uAspect, uTime: U.uTime, uShockT: U.uShockT, uShockUV: { value: new THREE.Vector2(0.5, 0.5) } });
+    col*=1.-.35*smoothstep(.25,1.1,dot(c,c)*2.2); col+=(h(vUv*1.7+fract(uTime))-.5)*.012; if(uFade>0.) col=mix(vec3(.0078,.0235,.0902),col,smoothstep(0.,uFade,vUv.y)); gl_FragColor=vec4(col,1.); }`,
+  { t: { value: null }, b: { value: null }, uFade: { value: phone ? 0.25 : 0 }, uBloom: { value: 1.0 }, uWarp: U.uWarp, uAspect: sky.material.uniforms.uAspect, uTime: U.uTime, uShockT: U.uShockT, uShockUV: { value: new THREE.Vector2(0.5, 0.5) } });
 
 // ===== 10. Avant-plan : le disque du trou noir passe devant la photo =====
 let front = null;
@@ -521,7 +524,14 @@ let hover = false, warpGoal = 0, leaving = false;
 const ndcRay = (x, y, out) => out.set(x / W * 2 - 1, 1 - y / H * 2, 0.5).unproject(camera).sub(camera.position).normalize();
 const onPlane = (x, y, z = 0) => new THREE.Vector3((x - W / 2) * unit, (H / 2 - y) * unit, 0).multiplyScalar((CAM_Z - z) / CAM_Z).setZ(z);
 
-if (!reduceMotion) {
+if (phone && !reduceMotion) {
+  // Au doigt : un simple toucher lance l'onde de choc
+  document.addEventListener('click', (e) => {
+    const y = e.clientY + scrollY; if (y > H || (e.target.closest && e.target.closest('input, textarea, #mobile-menu'))) return;
+    U.uShockT.value = 0; U.uShockO.value.copy(onPlane(e.clientX, y, 0.3)); finalMat.uniforms.uShockUV.value.set(e.clientX / W, 1 - y / H);
+  });
+}
+if (!phone && !reduceMotion) {
   addEventListener('pointermove', (e) => {
     if (!mouse.seen) { mouse.px = e.clientX; mouse.py = e.clientY; mouse.seen = true; }
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = 1;
@@ -539,10 +549,10 @@ if (!reduceMotion) {
 
   // Passage en hyperespace entre les pages du site
   const FLAG = 'fx3d-warp';
-  if (!phone) try { if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); U.uWarp.value = 1; } } catch (e) { /* stockage bloqué */ }
+  try { if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); U.uWarp.value = 1; } } catch (e) { /* stockage bloqué */ }
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (phone || !a || leaving || !running || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    if (!a || leaving || !running || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
     if (u.protocol !== location.protocol || u.host !== location.host || !/\.html$/.test(u.pathname) || u.pathname === location.pathname) return;
     e.preventDefault(); leaving = true; warpGoal = 1; document.documentElement.classList.add('fx3d-leave');
@@ -554,18 +564,18 @@ if (!reduceMotion) {
 }
 
 // ===== 13. Boucle d'animation =====
-let running = true, last = 0, age = 0, slow = 0, frames = 0, level = 0;
+let running = true, frozen = false, scrolled = 0, last = 0, age = 0, slow = 0, frames = 0, level = 0;
 
 function place(dt) {
   rect = placeholder.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, y = scrollY;
+  const cx = rect.left + rect.width / 2, y = scrollY, cy = rect.top + rect.height / 2 + (phone ? y : 0);
   pivot.position.set((cx - W / 2) * unit, (H / 2 - cy) * unit, 0);
   pivot.scale.setScalar(rect.height * unit / (0.728 * distance));
   sky.material.uniforms.uC.value.set(cx / W, 1 - cy / H);
   const startTop = Math.min(rect.top + y, 100) - 30;
-  const goal = reduceMotion ? 0 : clamp01((startTop - rect.top) / (rect.height * 0.85));
+  const goal = reduceMotion || phone ? 0 : clamp01((startTop - rect.top) / (rect.height * 0.85));
   U.uDisp.value += (goal - U.uDisp.value) * Math.min(1, dt * 7);
-  U.uScroll.value += (y / H - U.uScroll.value) * Math.min(1, dt * 6);
+  U.uScroll.value += ((phone ? 0 : y / H) - U.uScroll.value) * Math.min(1, dt * 6);
   sky.material.uniforms.uGlow.value = 1 - U.uDisp.value;
 }
 
@@ -623,6 +633,7 @@ function adapt(raw) {
   slow += Math.min(raw, 0.5); if (++frames < 50 && slow < 2.5) return;   // 50 images, ou 2,5 s si c'est très lent
   const avg = slow / frames; slow = frames = 0;
   if (avg < (phone ? 1 / 22 : 1 / 42)) return;
+  if (phone) return freeze();
   level++;
   if (level === 1) { dpr = Math.min(dpr, 1); resize(); }
   else if (level === 2) { bloomOn = false; if (sceneRT.samples) { const { width, height } = sceneRT; sceneRT.dispose(); sceneRT = rt(width, height, { depthBuffer: true }); } }
@@ -630,25 +641,44 @@ function adapt(raw) {
   else if (level === 4) { dpr = 0.7; resize(); }
   else if (avg > 1 / 20) stop();
 }
+// Téléphone trop lent : on garde une belle image fixe et on arrête tout calcul
+function freeze() {
+  if (frozen) return; frozen = true; age = 5;
+  [offA, offB, velA, velB].forEach((t) => { renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 0); renderer.clear(); });
+  U.uShockT.value = 9; step(0.0001); render();
+}
+// Temps réel d'une image sur la carte graphique (relire un pixel oblige à attendre la fin du dessin)
+const pixel = new Uint8Array(4), costs = [];
+function measure() {
+  const gl = renderer.getContext(), t = performance.now(); step(0.033); render();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); costs.push(performance.now() - t);
+  if (costs.length === 8 && costs.slice(2).sort((a, b) => a - b)[3] > 20) freeze();   // les 2 premières comptent la préparation
+}
 function stop() {
-  running = false; store.del(RUN); document.documentElement.classList.remove('fx3d', 'fx3d-leave'); canvas.remove(); if (front) front.canvas.remove(); renderer.dispose(); if (phone) renderer.forceContextLoss();
+  running = false; store.del(RUN); document.documentElement.classList.remove('fx3d', 'fx3d-leave', 'fx3d-phone'); canvas.remove(); if (front) front.canvas.remove(); renderer.dispose(); if (phone) renderer.forceContextLoss();
   dispatchEvent(new Event('resize'));   // réveille le fond « réseau » de main.js
 }
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (running) stop(); });
 
 function loop(now) {
-  if (!running) return;
+  if (!running || frozen) return;
   requestAnimationFrame(loop);
-  // Téléphone : 30 images par seconde, et pause dès que le modèle est sorti de l'écran
-  if (phone && (now - last < 30 || (U.uDisp.value > 0.98 && rect.top + rect.height < 0 && (rect = placeholder.getBoundingClientRect()).bottom < 0))) { if (now - last > 30) last = now; return; }
+  if (phone) {
+    // 30 images par seconde, et pause pendant le défilement ou quand la 3D est hors de l'écran
+    if (now - last < 30) return;
+    if (scrollY > H || performance.now() - scrolled < 160) { last = now; return; }
+    if (costs.length < 8 && !forced) { last = now; measure(); return; }
+  }
   const raw = (now - last) / 1000; last = now;
-  if (raw > 0) { adapt(raw); if (!running) return; step(Math.min(raw, 0.05)); render(); }
+  if (raw > 0) { adapt(raw); if (!running || frozen) return; step(Math.min(raw, 0.05)); render(); }
 }
 
 if (phone) {
   // Une seule scène 3D en mémoire à la fois : on la libère en quittant la page, on la recrée au retour
   store.set(RUN);
-  document.addEventListener('visibilitychange', () => { if (!running) return; if (document.hidden) store.del(RUN); else store.set(RUN); });
+  addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
+  let shape = innerWidth; addEventListener('resize', () => { if (frozen && running && innerWidth !== shape) { shape = innerWidth; step(0.0001); render(); } });
+  document.addEventListener('visibilitychange', () => { if (!running) return; if (document.hidden) store.del(RUN); else { store.set(RUN); if (frozen) { step(0.0001); render(); } } });
   addEventListener('pagehide', () => { store.del(RUN); if (running) stop(); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
