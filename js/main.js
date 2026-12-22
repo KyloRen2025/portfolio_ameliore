@@ -1,24 +1,23 @@
 // ===== Animations du portfolio =====
 (function () {
-  // Certains téléphones demandent « moins d'animations » (réglage d'accessibilité).
-  // Le site le respecte, mais un bouton permet de les activer quand même.
+  // Les animations sont actives pour tout le monde, même si l'appareil en demande moins.
+  // Dans ce cas, un lien discret en bas de page permet de les couper (et de les remettre).
   const root = document.documentElement;
   const wantsLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let motionOk = false;
-  try { motionOk = localStorage.getItem('fx-motion') === '1'; } catch (e) { /* stockage bloqué */ }
+  let motionOk = true;
+  try { motionOk = localStorage.getItem('fx-motion') !== '0'; } catch (e) { /* stockage bloqué */ }
   if (motionOk) root.classList.add('motion-ok');
   const reduceMotion = wantsLess && !motionOk;
-  if (wantsLess) {
+  const place = document.querySelector('footer') || (!motionOk && document.querySelector('.intro-card'));
+  if (wantsLess && place) {
     const toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'motion-toggle';
-    toggle.textContent = motionOk ? 'Couper les animations' : '▶ Activer les animations';
+    toggle.textContent = motionOk ? 'Couper les animations' : 'Activer les animations';
     toggle.addEventListener('click', () => {
-      try { if (motionOk) localStorage.removeItem('fx-motion'); else localStorage.setItem('fx-motion', '1'); } catch (e) { return; }
+      try { localStorage.setItem('fx-motion', motionOk ? '0' : '1'); } catch (e) { return; }
       location.reload();
     });
-    // Une fois les animations actives, le bouton se range en bas de page
-    const intro = document.querySelector('.intro-card') || (motionOk && document.querySelector('footer'));
-    if (intro) { toggle.classList.add('in-card'); intro.appendChild(toggle); } else document.body.appendChild(toggle);
+    place.appendChild(toggle);
   }
 
   // --- 1. Menu mobile ---
