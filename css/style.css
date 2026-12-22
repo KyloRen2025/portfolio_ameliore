@@ -59,6 +59,38 @@ a.bg-blue-600:hover::after, button.bg-blue-600:hover::after { left: 140%; }
 #apropos .rounded-full { transition: transform .3s, background-color .3s; }
 #apropos .rounded-full:hover { transform: translateY(-4px) scale(1.05); background-color: rgba(59,130,246,.25); }
 
+/* ===== Typographie et textes ===== */
+h1, h2 { font-family: "Archivo", ui-sans-serif, system-ui, sans-serif; font-stretch: 112%; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; }
+section p { text-wrap: pretty; }
+.eyebrow { font-family: "JetBrains Mono", monospace; font-size: .875rem; color: #60a5fa; margin-bottom: .75rem; }
+
+/* Grande phrase dont les mots s'allument au défilement */
+.manifesto { font-family: "Archivo", ui-sans-serif, system-ui, sans-serif; font-stretch: 112%; font-weight: 700; font-size: clamp(1.75rem, 4.6vw, 3.75rem); line-height: 1.18; letter-spacing: -.02em; color: #f8fafc; }
+.manifesto span { opacity: var(--lit, 1); }
+
+.pillar { border-top: 1px solid rgba(96,165,250,.45); padding-top: 1.5rem; }
+.pillar h3 { font-size: 1.375rem; font-weight: 700; color: #fff; margin-bottom: .75rem; }
+.pillar p, .fact p, .steps p, .timeline p { color: #a3b1c6; line-height: 1.7; }
+
+.fact strong { display: block; font-family: "Archivo", ui-sans-serif, system-ui, sans-serif; font-stretch: 112%; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.02em; color: #60a5fa; margin-bottom: .75rem; }
+
+.tags { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin-top: 1.25rem; font-family: "JetBrains Mono", monospace; font-size: .75rem; color: #60a5fa; }
+
+/* Étapes numérotées */
+.steps { display: grid; gap: 2.5rem; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; font-family: "JetBrains Mono", monospace; font-weight: 700; color: #22d3ee; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(34,211,238,.4); }
+.steps h3, .timeline h3 { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(4, 1fr); gap: 2rem; } }
+
+/* Parcours */
+.timeline li { display: grid; gap: .5rem; padding: 1.75rem 0; border-top: 1px solid rgba(148,163,184,.2); }
+.timeline li > span { font-family: "JetBrains Mono", monospace; font-size: .875rem; color: #60a5fa; padding-top: .25rem; }
+@media (min-width: 768px) { .timeline li { grid-template-columns: 14rem 1fr; } }
+
+.reasons dt { color: #fff; font-weight: 600; }
+.reasons dd { color: #a3b1c6; margin-bottom: 1rem; line-height: 1.6; }
+
 /* ===== Moteur 3D (js/scene3d.js) =====
    La classe .fx3d n'est posée que si la 3D a démarré : sinon le site garde son fond d'origine. */
 #fx3d-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; animation: page-in 1s ease-out both; }

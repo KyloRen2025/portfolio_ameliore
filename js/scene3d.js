@@ -439,7 +439,7 @@ const pointMat = new THREE.ShaderMaterial({
       gl_PointSize=clamp(s,1.,26.*uPx);
       vec3 c=mix(vec3(.05,.24,.95),vec3(.06,.66,.9),smoothstep(.25,.8,fract(se*13.7))); c=mix(c,vec3(.65,.85,1.),step(.93,fract(se*71.)));
       c=mix(c,vec3(.45,.92,1.),min(sp*.16,.8));
-      vC=c*(.62+min(sp*.3,1.6))*fa*mix(1.,.62,pr)*uGain/(1.+coc*.9)*(.75+.25*sin(uTime*2.+se*60.)); }`,
+      vC=c*(.62+min(sp*.3,1.6))*fa*mix(1.,.42,pr)*uGain/(1.+coc*.9)*(.75+.25*sin(uTime*2.+se*60.)); }`,
   fragmentShader: 'varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard; float a=1.-d; gl_FragColor=vec4(vC*a*a*2.1,1.); }',
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
 });

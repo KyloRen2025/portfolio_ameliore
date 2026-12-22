@@ -12,7 +12,7 @@
     <script>
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
@@ -88,15 +88,13 @@
                 Sécuriser le numérique, <br>
                 <span class="text-blue-500" data-typed="innover|protéger|défendre|bâtir">innover</span> pour demain.
             </h1>
-            <p class="text-lg text-slate-400 mb-8 leading-relaxed">
-                Je suis Mamadou Mouctar Diallo, étudiant en cybersécurité à l'ISM. 
-                Passionné par l'architecture réseau et le durcissement des systèmes 
-                (system hardening), je m'investis quotidiennement dans la compréhension 
-                des vulnérabilités pour mieux les contrer. En parallèle, je développe des 
-                solutions web sécurisées, alliant design moderne et bonnes pratiques de 
-                programmation. Curieux et déterminé, je construis mon expertise à travers 
-                des projets techniques concrets, de la configuration Cisco à la mise en 
-                ligne d'applications performantes.
+            <p class="text-xl text-slate-200 mb-4 leading-relaxed max-w-lg">
+                Je suis Mamadou Mouctar Diallo, étudiant en cybersécurité à l'ISM de Dakar.
+            </p>
+            <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
+                J'apprends à construire des réseaux Cisco, à durcir des systèmes Windows et Linux, et à trouver
+                une faille avant que quelqu'un d'autre ne la trouve. Je développe aussi des sites web, avec
+                la sécurité en tête dès la première ligne.
             </p>
             
             <!-- Boutons d'action -->
@@ -128,6 +126,52 @@
     </div>
 </section>
 
+    <!-- MANIFESTE : les mots s'allument au défilement -->
+    <section class="bg-slate-950 py-28 md:py-40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="manifesto" data-light>
+                Pour protéger un système, il faut d'abord comprendre comment il tombe.
+                Alors je monte, je configure, je casse dans mon laboratoire, et je recommence jusqu'à ce que ça tienne.
+            </p>
+        </div>
+    </section>
+
+    <!-- CE QUE JE FAIS -->
+    <section class="bg-slate-900 py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="eyebrow">&gt; cat mission.txt</p>
+            <h2 class="text-3xl md:text-5xl font-bold text-white mb-14 max-w-2xl">Construire, attaquer, défendre</h2>
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="pillar">
+                    <h3>Construire</h3>
+                    <p>Des réseaux Cisco segmentés avec des VLAN, du routage OSPF ou RIP, du NAT et des listes de contrôle d'accès. Et des sites web complets, du HTML à la base de données.</p>
+                </div>
+                <div class="pillar">
+                    <h3>Attaquer</h3>
+                    <p>Toujours dans un cadre légal, sur des machines virtuelles isolées. Je repère les services exposés avec Nmap, j'observe le trafic avec Wireshark et je teste les failles sous Kali Linux.</p>
+                </div>
+                <div class="pillar">
+                    <h3>Défendre</h3>
+                    <p>Durcissement de Windows et de Linux, chiffrement, sécurisation du Wi-Fi et contrôle des accès. Chaque faille trouvée doit se terminer par une correction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REPÈRES -->
+    <section class="bg-slate-950 py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="fact"><strong>3</strong><p>certificats Cisco Networking Academy obtenus en 2026 : cybersécurité, IT Essentials et réseaux CCNA.</p></div>
+                <div class="fact"><strong>Licence 2</strong><p>en cybersécurité à l'ISM de Dakar, après une terminale en sciences mathématiques.</p></div>
+                <div class="fact"><strong>Conakry, Dakar</strong><p>Lycée en Guinée, études supérieures au Sénégal, et l'envie de travailler avec des équipes de partout.</p></div>
+            </div>
+            <div class="mt-16 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <a href="competence.html" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all">Voir mes compétences</a>
+                <a href="apropos.html" class="text-blue-400 hover:text-blue-300 font-medium underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-300 transition-colors">Lire mon parcours</a>
+            </div>
+        </div>
+    </section>
 
     <!-- FOOTER -->
     <footer class="mt-auto bg-slate-950 border-t border-slate-800 py-12">
@@ -140,7 +184,7 @@
                         Mamadou Mouctar<span class="text-blue-500">.</span>Diallo
                     </a>
                     <p class="mt-4 text-sm text-slate-500">
-                        Étudiant en Cybersécurité à l'ISM. Passionné par la sécurisation des systèmes et le développement web moderne.
+                        Étudiant en cybersécurité à l'ISM de Dakar. Réseaux, sécurité des systèmes et développement web.
                     </p>
                 </div>
 

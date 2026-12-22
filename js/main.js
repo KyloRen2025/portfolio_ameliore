@@ -40,7 +40,7 @@
 
   // --- 3. Apparition des éléments au défilement ---
   const targets = document.querySelectorAll(
-    'section h2, section .grid > div, #certifications .space-y-6 > div, #contact form, footer .grid > div'
+    'section h2, section .grid > div, #certifications .space-y-6 > div, #contact form, footer .grid > div, .steps > li, .timeline > li'
   );
   targets.forEach((el, i) => {
     el.classList.add('reveal');
@@ -101,6 +101,34 @@
     el.classList.add('cursor');
     await sleep(parseInt(el.dataset.typeOnce || '0', 10));
     for (let k = 1; k <= text.length; k++) { el.textContent = text.slice(0, k); await sleep(55); }
+  });
+
+  // --- 5b. Déchiffrement : data-decrypt affiche des symboles puis révèle le texte ---
+  const GLYPHS = '01<>/#$%&*+=?ABCDEF';
+  if (!reduceMotion) document.querySelectorAll('[data-decrypt]').forEach((el) => {
+    const text = el.textContent; let start = null;
+    const label = document.createElement('span'); label.className = 'sr-only'; label.textContent = text;
+    const view = document.createElement('span'); view.setAttribute('aria-hidden', 'true');
+    el.replaceChildren(label, view);
+    const tick = (now) => {
+      if (start === null) start = now;
+      const done = (now - start) / 1100 * text.length;
+      view.textContent = Array.from(text, (c, i) => i < done || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
+      if (done < text.length) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // --- 5c. Mots qui s'allument au défilement : data-light ---
+  if (!reduceMotion) document.querySelectorAll('[data-light]').forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/).map((w) => { const s = document.createElement('span'); s.textContent = w; return s; });
+    el.replaceChildren(...words.flatMap((s) => [s, ' ']));
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const p = (innerHeight * 0.88 - r.top) / (innerHeight * 0.4 + r.height) * (words.length + 4);
+      words.forEach((s, i) => s.style.setProperty('--lit', Math.max(0.2, Math.min(1, (p - i) / 4)).toFixed(2)));
+    };
+    addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
   });
 
   // --- 6. Fond animé « réseau » ---
