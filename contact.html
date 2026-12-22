@@ -14,7 +14,7 @@
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
     <!-- HEADER PORTFOLIO -->
@@ -113,13 +113,31 @@
                 </div>
 
                 <!-- Formulaire -->
-                <form action="https://formspree.io/f/TON_CODE_FORMSPREE" method="POST" class="space-y-4">
-                    <input type="text" name="name" placeholder="Ton Nom" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none">
-                    <input type="email" name="email" placeholder="Ton Email" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none">
-                    <textarea name="message" placeholder="Ton message" rows="4" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none"></textarea>
+                <!-- « Envoyer » ouvre la messagerie du visiteur avec le message déjà rédigé (voir js/main.js).
+                     Pour recevoir les messages directement, remplace l'action par l'adresse d'un service de formulaires (https://...). -->
+                <form id="contact-form" action="mailto:diallomamadoumouctar2018@gmail.com" method="POST" enctype="text/plain" class="space-y-4">
+                    <div>
+                        <label for="contact-name" class="block text-sm text-slate-300 mb-2">Ton nom</label>
+                        <input id="contact-name" type="text" name="name" autocomplete="name" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="contact-email" class="block text-sm text-slate-300 mb-2">Ton e-mail</label>
+                        <input id="contact-email" type="email" name="email" autocomplete="email" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="contact-message" class="block text-sm text-slate-300 mb-2">Ton message</label>
+                        <textarea id="contact-message" name="message" rows="5" maxlength="1500" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none"></textarea>
+                    </div>
                     <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-all">
                         Envoyer le message
                     </button>
+                    <div id="contact-status" role="status" hidden class="text-sm text-slate-300 leading-relaxed border border-slate-700 rounded-lg p-4">
+                        <p>Ta messagerie s'ouvre avec ton message : il reste à appuyer sur Envoyer. Rien ne s'ouvre ?</p>
+                        <p class="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                            <a id="contact-gmail" href="#" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline underline-offset-4 py-1">Écrire avec Gmail</a>
+                            <button id="contact-copy" type="button" class="text-blue-400 underline underline-offset-4 py-1">Copier le message</button>
+                        </p>
+                    </div>
                 </form>
             </div>
         </div>
@@ -180,7 +198,7 @@
             </div>
         </div>
     </footer>
-    <script src="js/main.js?v=5" defer></script>
-    <script src="js/scene3d.js?v=5" defer></script>
+    <script src="js/main.js?v=6" defer></script>
+    <script src="js/scene3d.js?v=6" defer></script>
 </body>
 </html>
