@@ -210,6 +210,24 @@
     resize(); draw();
   });
 
+  // --- 6b. Formulaire de contact ---
+  // Tant que l'action est une adresse mailto:, on ouvre la messagerie du visiteur avec le message prêt.
+  // Avec une action https:// (service de formulaires), le navigateur envoie le formulaire normalement.
+  const form = document.getElementById('contact-form');
+  if (form && form.getAttribute('action').startsWith('mailto:')) form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const to = form.getAttribute('action').slice(7), v = (n) => form.elements[n].value.trim();
+    const subject = `Portfolio : message de ${v('name')}`, body = `${v('message')}\n\n${v('name')}\n${v('email')}`;
+    const q = (t) => encodeURIComponent(t.replace(/\r?\n/g, '\r\n'));
+    document.getElementById('contact-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(subject)}&body=${q(body)}`;
+    document.getElementById('contact-copy').onclick = async (ev) => {
+      const b = ev.currentTarget;
+      try { await navigator.clipboard.writeText(`À : ${to}\n${subject}\n\n${body}`); b.textContent = 'Message copié'; } catch (err) { b.textContent = 'Copie impossible : sélectionne le texte'; }
+    };
+    document.getElementById('contact-status').hidden = false;
+    location.href = `mailto:${to}?subject=${q(subject)}&body=${q(body)}`;
+  });
+
   // --- 7. Année automatique dans le footer ---
   document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 })();
