@@ -210,20 +210,47 @@
     resize(); draw();
   });
 
-  // --- 6b. Retour après l'envoi du formulaire de contact ---
-  const sent = document.getElementById('contact-status');
-  if (sent && new URLSearchParams(location.search).get('merci') === '1') {
-    sent.hidden = false;
-    history.replaceState(null, '', location.pathname + '#contact-form');   // recharger la page n'affiche plus le merci
-  }
-
-  // --- 6c. « Envoi en cours… » : le service d'envoi peut mettre quelques secondes à répondre ---
-  const contactForm = document.getElementById('contact-form');
-  if (contactForm) {
-    const send = contactForm.querySelector('button[type="submit"]'), label = send.textContent;
+  // --- 6b. Formulaire de contact ---
+  // Avec une clé Web3Forms (data-key), le message part directement, sans quitter la page.
+  // Sans clé, ou si l'envoi échoue, on passe par la messagerie du visiteur avec le message déjà rédigé.
+  const form = document.getElementById('contact-form');
+  if (form) {
+    const $ = (id) => document.getElementById(id), v = (n) => form.elements[n].value.trim();
+    const send = form.querySelector('button[type="submit"]'), label = send.textContent;
+    const to = form.getAttribute('action').slice('mailto:'.length), key = form.dataset.key;
     const busy = (on) => { send.disabled = on; send.textContent = on ? 'Envoi en cours…' : label; send.classList.toggle('is-busy', on); };
-    contactForm.addEventListener('submit', () => busy(true));
-    addEventListener('pageshow', (e) => { if (e.persisted) busy(false); });   // retour arrière du navigateur
+    // Prépare les liens de secours et renvoie l'adresse mailto: complète
+    const byMail = (hint) => {
+      const subject = `Portfolio : message de ${v('name')}`, body = `${v('message')}\n\n${v('name')}\n${v('email')}`;
+      const q = (t) => encodeURIComponent(t.replace(/\r?\n/g, '\r\n'));
+      $('contact-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(subject)}&body=${q(body)}`;
+      $('contact-copy').textContent = 'Copier le message';
+      $('contact-copy').onclick = async (ev) => {
+        const b = ev.currentTarget;
+        try { await navigator.clipboard.writeText(`À : ${to}\n${subject}\n\n${body}`); b.textContent = 'Message copié'; } catch (err) { b.textContent = 'Copie impossible : sélectionne le texte'; }
+      };
+      if (hint) $('contact-hint').textContent = hint;
+      $('contact-status').hidden = false;
+      return `mailto:${to}?subject=${q(subject)}&body=${q(body)}`;
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('contact-done').hidden = true; $('contact-status').hidden = true;
+      if (!key) { location.href = byMail(); return; }
+      busy(true);
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+      try {
+        const r = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: key, subject: `Portfolio : message de ${v('name')}`, from_name: 'Portfolio', name: v('name'), email: v('email'), message: v('message') })
+        });
+        const answer = await r.json();
+        if (!r.ok || answer.success !== true) throw new Error('refusé');
+        form.reset(); $('contact-done').hidden = false;
+      } catch (err) {
+        byMail("L'envoi n'a pas abouti. Ton message est gardé : tu peux me l'envoyer autrement.");
+      } finally { clearTimeout(timer); busy(false); }
+    });
   }
 
   // --- 7. Année automatique dans le footer ---

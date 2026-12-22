@@ -14,8 +14,7 @@
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://formsubmit.co">
-    <link rel="stylesheet" href="css/style.css?v=8">
+    <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
     <!-- HEADER PORTFOLIO -->
@@ -114,16 +113,9 @@
                 </div>
 
                 <!-- Formulaire -->
-                <!-- Messages envoyés par FormSubmit (formsubmit.co) à l'adresse ci-dessous.
-                     Après l'activation, FormSubmit donne un code qui peut remplacer l'adresse dans « action ». -->
-                <form id="contact-form" action="https://formsubmit.co/diallomamadoumouctar2018@gmail.com" method="POST" class="space-y-4 scroll-mt-28">
-                    <input type="hidden" name="_subject" value="Nouveau message depuis ton portfolio">
-                    <input type="hidden" name="_template" value="table">
-                    <input type="hidden" name="_captcha" value="false">
-                    <input type="hidden" name="_next" value="https://kyloren2025.github.io/portfolio_ameliore/contact.html?merci=1#contact-form">
-                    <!-- Piège à robots : invisible pour les visiteurs -->
-                    <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <p id="contact-status" role="status" hidden class="text-slate-200 leading-relaxed border border-blue-500/50 bg-blue-500/10 rounded-lg p-4">Merci, ton message est parti. Je te réponds par e-mail.</p>
+                <!-- data-key vide : « Envoyer » ouvre la messagerie du visiteur avec le message déjà rédigé.
+                     data-key rempli (clé gratuite de web3forms.com, faite pour être publique) : le message t'arrive directement. -->
+                <form id="contact-form" action="mailto:diallomamadoumouctar2018@gmail.com" data-key="" method="POST" enctype="text/plain" class="space-y-4 scroll-mt-28">
                     <div>
                         <label for="contact-name" class="block text-sm text-slate-300 mb-2">Ton nom</label>
                         <input id="contact-name" type="text" name="name" autocomplete="name" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white focus:border-blue-500 outline-none">
@@ -139,6 +131,14 @@
                     <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-all">
                         Envoyer le message
                     </button>
+                    <p id="contact-done" role="status" hidden class="text-slate-200 leading-relaxed border border-blue-500/50 bg-blue-500/10 rounded-lg p-4">Merci, ton message est parti. Je te réponds par e-mail.</p>
+                    <div id="contact-status" role="status" hidden class="text-sm text-slate-300 leading-relaxed border border-slate-700 rounded-lg p-4">
+                        <p id="contact-hint">Ta messagerie s'ouvre avec ton message : il reste à appuyer sur Envoyer. Rien ne s'ouvre ?</p>
+                        <p class="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                            <a id="contact-gmail" href="#" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline underline-offset-4 py-1">Écrire avec Gmail</a>
+                            <button id="contact-copy" type="button" class="text-blue-400 underline underline-offset-4 py-1">Copier le message</button>
+                        </p>
+                    </div>
                 </form>
             </div>
         </div>
@@ -199,7 +199,7 @@
             </div>
         </div>
     </footer>
-    <script src="js/main.js?v=8" defer></script>
-    <script src="js/scene3d.js?v=8" defer></script>
+    <script src="js/main.js?v=9" defer></script>
+    <script src="js/scene3d.js?v=9" defer></script>
 </body>
 </html>
