@@ -1,0 +1,93 @@
+/* ===== Animations du portfolio ===== */
+
+/* Apparition douce de la page */
+body { animation: page-in .6s ease-out both; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Éléments qui apparaissent au défilement */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Curseur clignotant façon terminal */
+.cursor::after { content: "▋"; margin-left: 2px; color: #3b82f6; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Fond animé (canvas réseau) */
+.bg-network { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Lumière qui suit la souris sur les cartes */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(350px circle at var(--mx, 50%) var(--my, 50%), rgba(59,130,246,.15), transparent 60%);
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Header au défilement */
+#site-header.scrolled { box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); background-color: rgba(2,6,23,.92); }
+
+/* Menu mobile animé */
+#mobile-menu { transition: opacity .25s ease, transform .25s ease; }
+#mobile-menu.menu-closed { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+/* Bouton retour en haut */
+#back-to-top { opacity: 0; transform: translateY(16px); pointer-events: none; transition: all .3s ease; }
+#back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Halo pulsant derrière la photo */
+.pulse-ring { animation: pulse-ring 3s ease-out infinite; }
+@keyframes pulse-ring { 0% { transform: scale(.95); opacity: .6; } 70% { transform: scale(1.15); opacity: 0; } 100% { opacity: 0; } }
+
+/* Cartes 3D inclinables */
+.spotlight { transform-style: preserve-3d; will-change: transform; }
+.spotlight.tilting { transition: transform .1s ease-out, border-color .3s !important; }
+.spotlight.tilt-reset { transition: transform .6s cubic-bezier(.2,.7,.2,1), border-color .3s !important; }
+
+/* Champs du formulaire */
+input:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(59,130,246,.25), 0 0 25px rgba(59,130,246,.15); }
+
+/* Reflet lumineux sur les boutons bleus */
+a.bg-blue-600, button.bg-blue-600 { position: relative; overflow: hidden; }
+a.bg-blue-600::after, button.bg-blue-600::after {
+  content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+  transform: skewX(-20deg); transition: left .6s ease;
+}
+a.bg-blue-600:hover::after, button.bg-blue-600:hover::after { left: 140%; }
+
+/* Hashtags qui flottent */
+#apropos .rounded-full { transition: transform .3s, background-color .3s; }
+#apropos .rounded-full:hover { transform: translateY(-4px) scale(1.05); background-color: rgba(59,130,246,.25); }
+
+/* ===== Moteur 3D (js/scene3d.js) =====
+   La classe .fx3d n'est posée que si la 3D a démarré : sinon le site garde son fond d'origine. */
+#fx3d-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; animation: page-in 1s ease-out both; }
+html { background: #020617; }
+.fx3d body { background-color: transparent; }
+.fx3d .bg-network, .fx3d .pulse-ring { display: none; }
+.fx3d section.bg-slate-950 { background-color: transparent; }
+.fx3d section.bg-slate-900 { background-color: rgba(15,23,42,.42); }
+.fx3d footer { background-color: rgba(2,6,23,.72); }
+.fx3d section .bg-slate-950 { background-color: rgba(2,6,23,.86); }
+.fx3d [data-scene] { cursor: grab; touch-action: pan-y; }
+.fx3d [data-scene]:active { cursor: grabbing; }
+
+/* Le disque du trou noir passe devant le bas de la photo */
+.fx3d-front {
+  position: absolute; width: 17rem; height: 17rem; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(transparent 60%, #000 74%); mask-image: linear-gradient(transparent 60%, #000 74%);
+}
+
+/* Intro : le bouclier occupe la scène, le texte se pose dessous */
+.fx3d .intro-card { border-color: transparent; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.fx3d .intro-card [data-scene] { width: 100%; height: min(46vh, 26rem); margin: 0 auto 1rem; }
+
+/* Départ vers une autre page : le contenu s'efface dans l'hyperespace */
+.fx3d body > *:not(#fx3d-canvas):not(header) { transition: opacity .4s ease, filter .4s ease; }
+.fx3d-leave body > *:not(#fx3d-canvas):not(header) { opacity: 0; filter: blur(6px); }
+
+/* Respect des préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

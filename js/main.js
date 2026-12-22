@@ -1,0 +1,163 @@
+// ===== Animations du portfolio =====
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- 1. Menu mobile ---
+  const btn = document.getElementById('hamburger-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (btn && menu) {
+    menu.classList.remove('hidden');
+    menu.classList.add('menu-closed');
+    const iconOpen = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
+    const iconClose = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>';
+    const svg = btn.querySelector('svg');
+    const setOpen = (open) => {
+      menu.classList.toggle('menu-closed', !open);
+      btn.setAttribute('aria-expanded', open);
+      btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      if (svg) svg.innerHTML = open ? iconClose : iconOpen;
+    };
+    setOpen(false);
+    btn.addEventListener('click', () => setOpen(menu.classList.contains('menu-closed')));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  }
+
+  // --- 2. Header qui change au défilement + bouton retour en haut ---
+  const header = document.getElementById('site-header');
+  const topBtn = document.createElement('button');
+  topBtn.id = 'back-to-top';
+  topBtn.setAttribute('aria-label', 'Retour en haut');
+  topBtn.className = 'fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-lg flex items-center justify-center';
+  topBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>';
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (header) document.body.appendChild(topBtn);
+  const onScroll = () => {
+    if (header) header.classList.toggle('scrolled', window.scrollY > 10);
+    topBtn.classList.toggle('show', window.scrollY > 400);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // --- 3. Apparition des éléments au défilement ---
+  const targets = document.querySelectorAll(
+    'section h2, section .grid > div, #certifications .space-y-6 > div, #contact form, footer .grid > div'
+  );
+  targets.forEach((el, i) => {
+    el.classList.add('reveal');
+    const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+    el.style.transitionDelay = (siblings.indexOf(el) % 6) * 90 + 'ms';
+  });
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(el => io.observe(el));
+  } else {
+    targets.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // --- 4. Lumière qui suit la souris sur les cartes ---
+  document.querySelectorAll('.spotlight').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty('--mx', x + 'px');
+      card.style.setProperty('--my', y + 'px');
+      if (reduceMotion) return;
+      // Inclinaison 3D de la carte vers la souris
+      const rx = ((y / r.height) - 0.5) * -10, ry = ((x / r.width) - 0.5) * 10;
+      card.classList.remove('tilt-reset'); card.classList.add('tilting');
+      card.style.transitionDelay = '0ms';
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('tilting'); card.classList.add('tilt-reset');
+      card.style.transform = '';
+    });
+  });
+
+  // --- 5. Effet machine à écrire ---
+  // data-typed="mot1|mot2|mot3" : fait défiler les mots en boucle
+  // data-type-once : tape le texte une seule fois
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  document.querySelectorAll('[data-typed]').forEach(async (el) => {
+    const words = el.dataset.typed.split('|');
+    if (reduceMotion) { el.textContent = words[0]; return; }
+    el.classList.add('cursor');
+    let i = 0;
+    while (true) {
+      const w = words[i % words.length];
+      for (let k = el.textContent.length; k <= w.length; k++) { el.textContent = w.slice(0, k); await sleep(90); }
+      await sleep(1800);
+      for (let k = w.length; k >= 0; k--) { el.textContent = w.slice(0, k); await sleep(45); }
+      await sleep(300);
+      i++;
+    }
+  });
+  document.querySelectorAll('[data-type-once]').forEach(async (el) => {
+    const text = el.textContent.trim();
+    if (reduceMotion) return;
+    el.textContent = '';
+    el.classList.add('cursor');
+    await sleep(parseInt(el.dataset.typeOnce || '0', 10));
+    for (let k = 1; k <= text.length; k++) { el.textContent = text.slice(0, k); await sleep(55); }
+  });
+
+  // --- 6. Fond animé « réseau » ---
+  document.querySelectorAll('canvas.bg-network').forEach((canvas) => {
+    const ctx = canvas.getContext('2d');
+    let w, h, points = [];
+    const mouse = { x: -9999, y: -9999 };
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      w = canvas.offsetWidth; h = canvas.offsetHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(90, Math.floor((w * h) / 16000));
+      points = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4
+      }));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of points) {
+        if (!reduceMotion) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+        }
+        ctx.fillStyle = 'rgba(96,165,250,.7)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const a = points[i], b = points[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) {
+            ctx.strokeStyle = `rgba(59,130,246,${(1 - d / 130) * .35})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const md = Math.hypot(points[i].x - mouse.x, points[i].y - mouse.y);
+        if (md < 180) {
+          ctx.strokeStyle = `rgba(147,197,253,${(1 - md / 180) * .6})`;
+          ctx.beginPath(); ctx.moveTo(points[i].x, points[i].y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      if (!reduceMotion) requestAnimationFrame(draw);
+    };
+    const host = canvas.parentElement;
+    host.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    host.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+    window.addEventListener('resize', resize);
+    resize(); draw();
+  });
+
+  // --- 7. Année automatique dans le footer ---
+  document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
+})();
