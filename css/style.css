@@ -1,0 +1,66 @@
+/* ===== Animations du portfolio ===== */
+
+/* Apparition douce de la page */
+body { animation: page-in .6s ease-out both; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Éléments qui apparaissent au défilement */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Curseur clignotant façon terminal */
+.cursor::after { content: "▋"; margin-left: 2px; color: #3b82f6; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Fond animé (canvas réseau) */
+.bg-network { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Lumière qui suit la souris sur les cartes */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(350px circle at var(--mx, 50%) var(--my, 50%), rgba(59,130,246,.15), transparent 60%);
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Header au défilement */
+#site-header.scrolled { box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); background-color: rgba(2,6,23,.92); }
+
+/* Menu mobile animé */
+#mobile-menu { transition: opacity .25s ease, transform .25s ease; }
+#mobile-menu.menu-closed { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+/* Bouton retour en haut */
+#back-to-top { opacity: 0; transform: translateY(16px); pointer-events: none; transition: all .3s ease; }
+#back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Halo pulsant derrière la photo */
+.pulse-ring { animation: pulse-ring 3s ease-out infinite; }
+@keyframes pulse-ring { 0% { transform: scale(.95); opacity: .6; } 70% { transform: scale(1.15); opacity: 0; } 100% { opacity: 0; } }
+
+/* Cartes 3D inclinables */
+.spotlight { transform-style: preserve-3d; will-change: transform; }
+.spotlight.tilting { transition: transform .1s ease-out, border-color .3s !important; }
+.spotlight.tilt-reset { transition: transform .6s cubic-bezier(.2,.7,.2,1), border-color .3s !important; }
+
+/* Champs du formulaire */
+input:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(59,130,246,.25), 0 0 25px rgba(59,130,246,.15); }
+
+/* Reflet lumineux sur les boutons bleus */
+a.bg-blue-600, button.bg-blue-600 { position: relative; overflow: hidden; }
+a.bg-blue-600::after, button.bg-blue-600::after {
+  content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+  transform: skewX(-20deg); transition: left .6s ease;
+}
+a.bg-blue-600:hover::after, button.bg-blue-600:hover::after { left: 140%; }
+
+/* Hashtags qui flottent */
+#apropos .rounded-full { transition: transform .3s, background-color .3s; }
+#apropos .rounded-full:hover { transform: translateY(-4px) scale(1.05); background-color: rgba(59,130,246,.25); }
+
+/* Respect des préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
