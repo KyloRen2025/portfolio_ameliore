@@ -8,7 +8,7 @@
   try { motionOk = localStorage.getItem('fx-motion') !== '0'; } catch (e) { /* stockage bloqué */ }
   if (motionOk) root.classList.add('motion-ok');
   const reduceMotion = wantsLess && !motionOk;
-  const place = document.querySelector('footer') || (!motionOk && document.querySelector('.intro-card'));
+  const place = document.querySelector('footer') || (!motionOk && document.querySelector('.intro'));
   if (wantsLess && place) {
     const toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'motion-toggle';

@@ -11,36 +11,46 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/style.css?v=11">
 </head>
-<body class="relative bg-slate-950 min-h-screen flex flex-col items-center justify-center text-gray-300 font-['JetBrains_Mono']">
+<body class="intro-page bg-slate-950 text-slate-300">
 
     <canvas class="bg-network fixed" aria-hidden="true"></canvas>
+    <!-- Rideau d'ouverture : une ligne se trace, puis la scène s'ouvre -->
+    <div class="curtain" aria-hidden="true"><i></i></div>
 
-    <div class="intro-card relative z-10 m-2 sm:m-4 text-center px-4 py-6 sm:p-8 border border-gray-600 rounded-lg shadow-[0_0_15px_rgba(59,130,246,0.1)] bg-slate-800/50 backdrop-blur-sm">
-        
-        <!-- Le curseur clignotant pour l'effet tech -->
-        <div data-scene="shield" data-distance="6" class="w-40 h-40 mx-auto -mt-2 mb-2" aria-hidden="true"></div>
-        <p class="text-blue-500 mb-2 text-sm"><span data-type-once="200">&gt; whoami</span></p>
-        
-        <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-4 sm:mb-6 tracking-wide">
-            Bienvenue dans le portfolio de <br> 
-            <span class="text-blue-400" data-decrypt>Mamadou Mouctar Diallo</span>
-        </h1>
-        
-        <p style="--d:2" class="enter text-slate-300 text-base md:text-lg leading-relaxed mb-6 sm:mb-8 max-w-xl mx-auto">
-            Étudiant en cybersécurité à Dakar. Je monte des réseaux, puis je cherche leurs failles pour apprendre à les défendre.
-        </p>
-        
-        <!-- Le bouton pour entrer -->
-        <a href="accueil.html" class="group inline-block px-5 sm:px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]">
-            Entrer dans le portfolio <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
-        </a>
-        
-    </div>
+    <main class="intro">
+        <div class="intro-3d" data-scene="shield" data-distance="5.4" aria-hidden="true"></div>
 
-    <script src="js/main.js?v=10" defer></script>
-    <script src="js/motion.js?v=10" defer></script>
-    <script src="js/scene3d.js?v=10" defer></script>
+        <div class="intro-body">
+            <p class="intro-cmd"><span data-type-once="700">&gt; whoami</span></p>
+
+            <!-- Le nom répond à la commande, lettre par lettre (js/motion.js) -->
+            <h1 class="intro-name" data-letters>
+                <span>Mamadou</span>
+                <span>Mouctar</span>
+                <span>Diallo</span>
+            </h1>
+
+            <div class="intro-more">
+                <p class="enter" style="--d:9">Étudiant en cybersécurité à Dakar. Je monte des réseaux, puis je cherche leurs failles pour apprendre à les défendre.</p>
+                <a href="accueil.html" style="--d:11" class="enter intro-go bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg">
+                    Entrer dans le portfolio
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 12h15m-6-6l6 6-6 6"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Accès direct aux pages -->
+        <nav class="intro-nav enter" style="--d:13" aria-label="Pages du portfolio">
+            <a href="competence.html">Compétences</a>
+            <a href="apropos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </main>
+
+    <script src="js/main.js?v=11" defer></script>
+    <script src="js/motion.js?v=11" defer></script>
+    <script src="js/scene3d.js?v=11" defer></script>
 </body>
 </html>
