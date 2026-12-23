@@ -14,7 +14,7 @@
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
     <!-- HEADER PORTFOLIO -->
@@ -82,7 +82,7 @@
             <div>
                 <p class="text-blue-500 text-sm font-['JetBrains_Mono'] mb-3"><span data-type-once="200">&gt; cat about.txt</span></p>
                 <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Qui <span class="text-blue-500" data-decrypt>suis-je ?</span></h1>
-                <p class="text-slate-400 text-lg leading-relaxed">Je viens de Conakry, j'étudie à Dakar, et je passe mes journées à me demander comment un système pourrait céder.</p>
+                <p style="--d:1" class="enter text-slate-400 text-lg leading-relaxed">Je viens de Conakry, j'étudie à Dakar, et je passe mes journées à me demander comment un système pourrait céder.</p>
             </div>
             <div data-scene="lock" data-distance="6.5" class="h-72 md:h-96" aria-hidden="true"></div>
         </div>
@@ -200,7 +200,8 @@
             </div>
         </div>
     </footer>
-    <script src="js/main.js?v=9" defer></script>
-    <script src="js/scene3d.js?v=9" defer></script>
+    <script src="js/main.js?v=10" defer></script>
+    <script src="js/motion.js?v=10" defer></script>
+    <script src="js/scene3d.js?v=10" defer></script>
 </body>
 </html>

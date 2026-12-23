@@ -670,6 +670,8 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (run
 function loop(now) {
   if (!running || frozen) return;
   requestAnimationFrame(loop);
+  // Le film de l'accueil couvre tout l'écran : inutile de calculer ce fond
+  if (document.documentElement.classList.contains('film-on')) { last = now; slow = frames = 0; return; }
   if (phone) {
     // 30 images par seconde au plus, et pause pendant le défilement ou quand la 3D est hors de l'écran
     if (now - last < gap) return;
