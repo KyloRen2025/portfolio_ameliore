@@ -149,3 +149,105 @@ html { background: #020617; color-scheme: dark; }
 
 /* Bouton d'envoi pendant l'attente */
 .is-busy { opacity: .75; cursor: progress; }
+
+/* ===== Film 3D de l'accueil (js/film.js) =====
+   Sans .is-film (pas de 3D, animations coupées) : une grille de trois textes. */
+.film { position: relative; background: #020617; }
+.film-text { max-width: 72rem; margin: 0 auto; padding: 6rem 1rem; }
+.film-acts { display: grid; gap: 2.5rem; }
+.act { border-top: 1px solid rgba(96,165,250,.45); padding-top: 1.5rem; }
+.act h3 { font-size: 1.375rem; font-weight: 700; color: #fff; margin-bottom: .75rem; }
+.act p { color: #a3b1c6; line-height: 1.7; }
+.film-bar { display: none; }
+@media (min-width: 768px) { .film-text { padding: 6rem 2rem; } .film-acts { grid-template-columns: repeat(3, 1fr); } }
+
+.is-film { height: 560vh; }
+.is-film::before, .is-film::after { content: ""; position: absolute; left: 0; right: 0; height: 24vh; pointer-events: none; }
+.is-film::before { bottom: 100%; background: linear-gradient(transparent, #020617); }
+.is-film::after { top: 100%; background: linear-gradient(#020617, transparent); }
+.is-film .film-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
+.is-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
+.is-film canvas.ready { opacity: 1; }
+.is-film .film-text { position: absolute; inset: 0; max-width: none; padding: 0; background: linear-gradient(90deg, rgba(2,6,23,.94), rgba(2,6,23,.72) 34%, transparent 58%); }
+.is-film .eyebrow, .is-film h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-film .film-acts { display: block; position: absolute; inset: 0; }
+.is-film .act { position: absolute; left: max(2rem, calc((100vw - 72rem) / 2 + 2rem)); top: 50%; transform: translateY(-44%); width: min(44rem, 60vw); border: 0; padding: 0; visibility: hidden; }
+.is-film .act h3 { font-family: "Archivo", ui-sans-serif, system-ui, sans-serif; font-stretch: 112%; font-weight: 800; font-size: clamp(4rem, 9.4vw, 9.5rem); line-height: 1; letter-spacing: -.045em; margin: 0 0 1.5rem -.05em; }
+.act-word { display: block; overflow: hidden; overflow: clip; white-space: nowrap; padding: .12em .06em .1em; margin: -.12em 0 -.1em; }
+.act-word span { display: inline-block; will-change: transform; }
+.is-film .act:nth-child(2) h3 { color: #ff6b6b; }
+.is-film .act:nth-child(3) h3 { color: #67e8f9; }
+.is-film .act p { max-width: 27rem; font-size: 1.125rem; color: #cbd5e1; }
+.is-film .film-bar { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #3b82f6; transform-origin: 0 50%; transform: scaleX(0); transition: background-color .5s; }
+.is-film[data-act="2"] .film-bar { background: #ff4d4f; }
+.is-film[data-act="3"] .film-bar { background: #22d3ee; }
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  .is-film { height: 480vh; }
+  .is-film .film-text { background: linear-gradient(transparent 45%, rgba(2,6,23,.88) 72%); }
+  .is-film .act { left: 1.25rem; right: 1.25rem; width: auto; top: auto; bottom: calc(5.5rem + 100lvh - 100svh); transform: none; }
+  .is-film .act h3 { font-size: clamp(3rem, 16.5vw, 8rem); margin-bottom: .9rem; }
+  .is-film .act p { font-size: 1rem; line-height: 1.6; max-width: 34rem; }
+}
+
+/* ===== Motion design commun (js/motion.js) ===== */
+:root { --out: cubic-bezier(.16, 1, .3, 1); }
+.split .w { display: inline-block; overflow: hidden; overflow: clip; overflow-clip-margin: .02em; vertical-align: top; padding: .1em .05em .16em; margin: -.1em -.05em -.16em; }
+.split .w > span { display: inline-block; transform: translateY(125%) rotate(7deg); transform-origin: 0 100%; transition: transform 1s var(--out); transition-delay: calc(var(--i) * 65ms + 80ms); }
+.split.is-in .w > span { transform: none; }
+.split .w-soft { opacity: 0; transition: opacity .8s ease; transition-delay: calc(var(--i) * 65ms + 120ms); }
+.split.is-in .w-soft { opacity: 1; }
+
+/* Les cartes se relèvent en perspective, puis leur icône se dessine */
+.motion-ok .spotlight.reveal:not(.is-visible) { transform: perspective(1000px) translateY(70px) rotateX(-28deg) scale(.94); }
+.motion-ok .spotlight.reveal { transform-origin: 50% 100%; transition: transform 1s var(--out), opacity .6s ease, border-color .3s; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s cubic-bezier(.6, 0, .2, 1) .35s; }
+.is-visible .draw { stroke-dashoffset: 0; }
+
+/* Photo : ouverture en iris */
+.motion-ok .iris { animation: iris 1.5s var(--out) .15s both; }
+.motion-ok .iris img { animation: iris-zoom 2.1s var(--out) .15s both; }
+@keyframes iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(72% at 50% 50%); } }
+@keyframes iris-zoom { from { transform: scale(1.5) rotate(-8deg); } to { transform: none; } }
+
+/* Arrivée des textes du haut de page, l'un après l'autre */
+.motion-ok .enter { animation: enter 1s var(--out) both; animation-delay: calc(var(--d, 0) * 110ms + 350ms); }
+@keyframes enter { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* Ligne lumineuse qui suit la lecture */
+.rail { position: relative; }
+.rail::before, .rail::after { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: rgba(148,163,184,.18); }
+.rail::after { background: linear-gradient(#3b82f6, #22d3ee); transform-origin: 0 0; transform: scaleY(var(--p, 0)); }
+.rail > li { position: relative; transition: opacity .5s ease; }
+.timeline.rail, .steps.rail { padding-left: 2rem; }
+.rail > li::after { content: ""; position: absolute; left: calc(-2rem - 5px); top: 2rem; width: 12px; height: 12px; border-radius: 50%; background: #0f172a; border: 2px solid #475569; z-index: 1; transition: background-color .3s, border-color .3s, box-shadow .5s, transform .6s var(--out); }
+.rail > li.on::after { background: #22d3ee; border-color: #a5f3fc; box-shadow: 0 0 0 6px rgba(34,211,238,.14), 0 0 26px rgba(34,211,238,.75); transform: scale(1.25); }
+.steps.rail > li::after { top: .3rem; }
+.steps.rail > li::before { border-bottom: 0; margin-bottom: 0; padding-bottom: .5rem; color: #64748b; transition: color .4s; }
+.steps.rail > li.on::before { color: #22d3ee; }
+@media (min-width: 768px) {
+  .steps.rail { padding-left: 0; padding-top: 2.5rem; }
+  .steps.rail::before, .steps.rail::after { width: 100%; height: 2px; }
+  .steps.rail::after { background: linear-gradient(90deg, #3b82f6, #22d3ee); transform: scaleX(var(--p, 0)); }
+  .steps.rail > li::after { left: 0; top: calc(-2.5rem - 5px); }
+}
+
+/* Bandeau d'outils */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 34s linear infinite; }
+.marquee-group { display: flex; flex-shrink: 0; gap: .75rem; padding-right: .75rem; white-space: nowrap; }
+@keyframes marquee { to { transform: translateX(-25%); } }
+
+.magnet { transition: translate .5s var(--out), background-color .2s, border-color .2s, color .2s; }
+
+/* Téléphone : la nouvelle page se lève par-dessus l'ancienne (sur ordinateur, c'est l'hyperespace de la 3D) */
+@media (hover: none), (max-width: 767px) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out .5s cubic-bezier(.5, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: page-up .6s var(--out) both; mix-blend-mode: normal; }
+  #site-header { view-transition-name: header; }
+}
+@keyframes page-out { to { transform: scale(.92); opacity: .25; } }
+@keyframes page-up { from { clip-path: inset(100% 0 0 0); transform: translateY(12vh); } to { clip-path: inset(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok)::view-transition-group(*), html:not(.motion-ok)::view-transition-old(*), html:not(.motion-ok)::view-transition-new(*) { animation: none !important; }
+}

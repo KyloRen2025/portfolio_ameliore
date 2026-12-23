@@ -58,7 +58,7 @@
 
   // --- 3. Apparition des éléments au défilement ---
   const targets = document.querySelectorAll(
-    'section h2, section .grid > div, #certifications .space-y-6 > div, #contact form, footer .grid > div, .steps > li, .timeline > li'
+    'section .grid > div:not(.fact), #certifications .space-y-6 > div, #contact form, footer .grid > div, .steps > li, .timeline > li'
   );
   targets.forEach((el, i) => {
     el.classList.add('reveal');
@@ -84,6 +84,7 @@
       if (reduceMotion) return;
       // Inclinaison 3D de la carte vers la souris
       const rx = ((y / r.height) - 0.5) * -10, ry = ((x / r.width) - 0.5) * 10;
+      if (!card.classList.contains('is-visible') && card.classList.contains('reveal')) return;
       card.classList.remove('tilt-reset'); card.classList.add('tilting');
       card.style.transitionDelay = '0ms';
       card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;

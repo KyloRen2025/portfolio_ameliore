@@ -14,7 +14,7 @@
         tailwind.config = { theme: { extend: { animation: { 'spin-slow': 'spin 12s linear infinite' } } } }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body class="bg-slate-950 text-slate-300 min-h-screen flex flex-col">
     <!-- HEADER PORTFOLIO -->
@@ -82,7 +82,7 @@
             <div>
                 <p class="text-blue-500 text-sm font-['JetBrains_Mono'] mb-3"><span data-type-once="200">&gt; ls ./competences</span></p>
                 <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Ce que je <span class="text-blue-500" data-decrypt>pratique</span></h1>
-                <p class="text-slate-400 text-lg leading-relaxed">Neuf domaines, un même but : comprendre un système en entier, du câble réseau jusqu'à l'application, pour savoir où il peut céder.</p>
+                <p style="--d:1" class="enter text-slate-400 text-lg leading-relaxed">Neuf domaines, un même but : comprendre un système en entier, du câble réseau jusqu'à l'application, pour savoir où il peut céder.</p>
             </div>
             <div data-scene="server" data-distance="6" class="h-72 md:h-96" aria-hidden="true"></div>
         </div>
@@ -224,7 +224,7 @@
             <!-- Outils -->
             <div class="mt-16 text-center">
                 <h3 class="text-lg font-semibold text-white mb-6 font-['JetBrains_Mono']"><span class="text-blue-500">&gt;</span> Outils du quotidien</h3>
-                <div class="flex flex-wrap justify-center gap-3">
+                <div data-marquee class="flex flex-wrap justify-center gap-3">
                     <span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-full text-sm text-slate-300 hover:border-blue-500 hover:text-blue-400 transition-colors">Cisco Packet Tracer</span>
                     <span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-full text-sm text-slate-300 hover:border-blue-500 hover:text-blue-400 transition-colors">VS Code</span>
                     <span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-full text-sm text-slate-300 hover:border-blue-500 hover:text-blue-400 transition-colors">Git & GitHub</span>
@@ -365,7 +365,8 @@
             </div>
         </div>
     </footer>
-    <script src="js/main.js?v=9" defer></script>
-    <script src="js/scene3d.js?v=9" defer></script>
+    <script src="js/main.js?v=10" defer></script>
+    <script src="js/motion.js?v=10" defer></script>
+    <script src="js/scene3d.js?v=10" defer></script>
 </body>
 </html>
